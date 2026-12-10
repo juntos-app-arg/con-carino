@@ -867,6 +867,7 @@ async function flush(){
   if(!sb||flushing||!queue.length)return;flushing=true;setSync('saving');
   try{
     while(queue.length){const op=queue[0];let r;
+      if(op.t==='item'&&queue.length>1&&queue[1].t==='item'){let n=0;while(n<8&&n<queue.length&&queue[n].t==='item')n++;const batch=queue.slice(0,n);const rs=await Promise.all(batch.map(o=>sb.rpc('cc_upsert_item',{p_code:o.code,p_kind:o.kind,p_id:o.id,p_data:o.data,p_deleted:!!o.deleted})));const bad=rs.find(x=>x.error);if(bad)throw bad.error;queue.splice(0,batch.length);store.set('queue',queue);continue}
       if(op.t==='item')r=await sb.rpc('cc_upsert_item',{p_code:op.code,p_kind:op.kind,p_id:op.id,p_data:op.data,p_deleted:!!op.deleted});
       else r=await sb.rpc('cc_update_settings',{p_code:op.code,p_settings:op.settings});
       if(r.error)throw r.error;queue.shift();store.set('queue',queue)}
@@ -1140,7 +1141,7 @@ async function createSpace(settings){
   if(!code)throw new Error('sin código');
   SP={code,settings,items:{}};ME='a';store.set('me','a');queue=[];store.set('queue',queue);saveLocal();
   ['Documentos y libreta de controles','Ropa cómoda y camisón','Pantuflas y medias','Productos de higiene personal','Ajuar para el bebé: bodies, gorrito y medias','Pañales para recién nacido','Manta o mantita','Cargador de celular','Snacks y agua'].forEach((t,i)=>{const id=uid();SP.items[ikey('bag',id)]={kind:'bag',id,data:{t,done:0,o:i},deleted:false,updated_at:new Date().toISOString()};queue.push({t:'item',code,kind:'bag',id,data:{t,done:0,o:i},deleted:false})});
-  store.set('queue',queue);saveLocal();derive();await flush();
+  store.set('queue',queue);saveLocal();derive();flush();
 }
 $('#create-form').onsubmit=async e=>{e.preventDefault();
   if(cStep===0&&(!$('#c-a').value.trim()||!$('#c-b').value.trim())){$('#c-err').textContent='Completen los dos nombres para seguir.';return}
