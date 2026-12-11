@@ -365,14 +365,16 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .tp-pad ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:7px}
 .src{border-top:1px solid var(--line);padding-top:10px;margin:0}
 .fd-tools{display:flex;flex-direction:column;gap:8px}
+#fd-f{grid-template-columns:.8fr .7fr 1fr 1.3fr}#fd-f button{padding-left:4px;padding-right:4px;white-space:nowrap}
 .fd-tools input{border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:11px 13px;width:100%;font-size:16px}
 .fd-list{display:flex;flex-direction:column;gap:8px}
 .fd{display:grid;grid-template-columns:10px minmax(0,1fr);gap:3px 10px;background:var(--bg);border-radius:14px;padding:10px 12px;animation:itemIn .35s both}
 .fd-dot{width:10px;height:10px;border-radius:50%;margin-top:6px}
-.fd.e .fd-dot{background:var(--accent)}.fd.m .fd-dot{background:var(--butter)}
+.fd.s .fd-dot{background:var(--sage)}.fd.e .fd-dot{background:var(--accent)}.fd.m .fd-dot{background:var(--butter)}
 .fd-top{display:flex;align-items:baseline;justify-content:space-between;gap:4px 8px;flex-wrap:wrap}
 .fd-top b{font-size:15px;line-height:1.3}
 .fd-tag{font-size:11px;font-weight:800;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.fd.s .fd-tag{background:var(--sage-soft);color:var(--ink)}
 .fd.e .fd-tag{background:var(--accent-soft);color:var(--ink)}
 .fd.m .fd-tag{background:color-mix(in srgb,var(--butter) 32%,var(--surface));color:var(--ink)}
 .fd p{grid-column:2;margin:0;font-size:13.5px;color:var(--muted);line-height:1.45}
@@ -1271,7 +1273,20 @@ $('#list-form').onsubmit=e=>{e.preventDefault();const v=$('#l-name').value.trim(
   const l=addList(v,lIcon,lTone);closeSheets();toast('Lista creada');focusList(l.id)};
 /* ---------- Guía: temas para tener a mano ---------- */
 const nrm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
-const FOODS=[
+const FOODS_YES=[
+ ['Frutas y verduras de todos los colores','Las guías alimentarias argentinas recomiendan al menos 5 porciones por día. Aportan vitaminas, fibra y agua. Siempre bien lavadas.','s','frutas verduras ensalada manzana banana naranja mandarina tomate zanahoria zapallo fruta verdura'],
+ ['Verduras de hoja verde y legumbres','Acelga, espinaca, brócoli, lentejas, garbanzos y porotos tienen folatos, que ayudan a formar el sistema nervioso del bebé, y hierro.','s','acelga espinaca brocoli lentejas garbanzos porotos arvejas legumbres folatos acido folico hierro guiso'],
+ ['Cítricos junto con el hierro','Una naranja, una mandarina o un poco de limón en la comida ayudan a aprovechar mejor el hierro de las legumbres y las verduras.','s','naranja mandarina limon pomelo kiwi vitamina c citricos jugo exprimido'],
+ ['Carnes magras bien cocidas','Vaca, pollo o cerdo bien cocidos aportan proteínas y el hierro que mejor se absorbe, clave para prevenir la anemia.','s','carne vaca pollo cerdo milanesa al horno asado bien cocido hierro proteinas'],
+ ['Pescados chicos, bien cocidos','Merluza, sardina, salmón o caballa tienen omega 3, que ayuda al desarrollo del cerebro y la vista del bebé. Las guías sugieren comer pescado al menos 2 veces por semana.','s','pescado merluza sardina salmon caballa omega 3 filet al horno'],
+ ['Huevos bien cocidos','Duros, revueltos firmes o en tortilla: proteína de muy buena calidad, económica y versátil.','s','huevo duro revuelto tortilla omelette'],
+ ['Leche, yogur y quesos pasteurizados','Calcio para los huesos y los dientes del bebé. Valen los quesos duros y los cremosos pasteurizados, como el cremoso, la mozzarella o el rallado.','s','leche yogur queso cremoso mozzarella muzzarella rallado reggianito calcio lacteos postrecito flan'],
+ ['Cereales integrales y avena','Pan integral, arroz integral o avena aportan energía y fibra, que ayuda con el estreñimiento tan común en el embarazo.','s','pan integral avena arroz integral cereales fibra galletitas integrales granola estreñimiento'],
+ ['Palta, aceite de oliva y frutos secos','Grasas buenas para el bebé y para la mamá. Nueces, almendras o maní sin sal son un buen snack entre comidas.','s','palta aceite oliva nueces almendras mani frutos secos semillas snack'],
+ ['Agua segura, y bastante','Unos 8 vasos por día, más si hace calor. Ayuda con la hinchazón, el estreñimiento y a prevenir infecciones urinarias.','s','agua hidratacion tomar liquido sed jugo licuado'],
+ ['Comidas chicas y seguidas','Comer poco pero cada 3 horas, sin ayunos largos, ayuda con las náuseas, la acidez y el cansancio.','s','nauseas acidez vomitos colacion merienda desayuno ayuno picoteo'],
+ ['Un gusto de vez en cuando','Un helado, un alfajor o una porción de torta no están prohibidos. Disfrutarlos de vez en cuando también es parte de comer bien.','s','helado alfajor torta chocolate dulce de leche facturas antojo gusto postre']];
+const FOODS_NO=[
  ['Carne cruda o jugosa','Cocinarla bien, sin partes rosadas ni jugo rojo: previene la toxoplasmosis y la bacteria que causa el síndrome urémico hemolítico.','e','asado vacio bife hamburguesa carpaccio tartar jugosa vuelta y vuelta pollo cerdo milanesa carne'],
  ['Fiambres crudos y embutidos curados','Salame, jamón crudo, bondiola o longaniza no se cocinan y pueden transmitir toxoplasmosis y listeria.','e','salame salamin jamon crudo bondiola longaniza chorizo seco picada fiambre'],
  ['Leche y quesos sin pasteurizar','Los de campo o artesanales sin pasteurizar pueden transmitir listeria y brucelosis. Revisen que la etiqueta diga pasteurizado.','e','leche cruda queso de campo artesanal sin pasteurizar ordeñe'],
@@ -1290,6 +1305,7 @@ const FOODS=[
  ['Frutas y verduras sin lavar','Lávenlas bien con agua segura, también las que se pelan: la tierra puede tener toxoplasma.','m','frutas verduras lechuga ensalada lavar tierra rucula'],
  ['Sobras y comida preparada','Guárdenla en la heladera enseguida y recaliéntenla hasta que humee. Mejor no comer la que estuvo horas fuera.','m','sobras comida preparada rotiseria recalentar delivery heladera tupper'],
  ['Dulces, frituras y ultraprocesados','No están prohibidos, pero conviene que sean la excepción: tienen mucha azúcar, grasa y sal.','m','dulce azucar golosinas chocolate frituras papas fritas ultraprocesados facturas alfajor helado antojo']];
+const FOODS=[...FOODS_YES,...FOODS_NO];
 const KITCHEN=['Lavarse las manos antes de cocinar y después de tocar carne cruda, tierra o mascotas.','Usar tablas y cuchillos distintos para lo crudo y lo cocido.','Mantener la heladera a 5 °C o menos.','Si hay gato, que otra persona limpie la piedra sanitaria. Para la jardinería, usar guantes.'];
 const ALARMS=['Sangrado o pérdida de líquido por la vagina.','Dolor de panza fuerte o que no se va.','Fiebre de 38 °C o más, o escalofríos.','Dolor de cabeza muy fuerte, visión borrosa, lucecitas o zumbidos en los oídos.','Hinchazón repentina de la cara, las manos o los pies.','Vómitos que no la dejan retener líquidos.','Ardor o dolor al orinar.','Contracciones regulares antes de la semana 37.','Que el bebé se mueva mucho menos de lo habitual, una vez que ya se sienten sus movimientos.'];
 const CARE=[
@@ -1318,12 +1334,13 @@ const ICON_CHEV='<svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><p
 const ICON_PHONE='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path class="fl" d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4.5 5.5a2 2 0 0 1 2-2z"/><path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4.5 5.5a2 2 0 0 1 2-2z"/></svg>';
 const ciList=a=>`<div class="ci-list">${a.map(x=>`<div class="ci"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>`;
 const TOPICS=[
- {id:'comida',icon:TPI.food,bg:'var(--accent-soft)',title:'Alimentos a evitar o cuidar',sub:'Qué no comer, qué comer con cuidado y por qué',body:()=>`
+ {id:'comida',icon:TPI.food,bg:'var(--accent-soft)',title:'Qué comer y qué evitar',sub:'Lo que suma, lo que conviene cuidar y por qué',body:()=>`
+  <p>Comer variado, rico y casero es lo que más ayuda. Hay muchísimo que suma, y la lista de lo que conviene evitar es corta.</p>
   <p>En la comida se cuidan sobre todo dos infecciones que pueden afectar al bebé, la toxoplasmosis y la listeriosis. También el alcohol y el mercurio de algunos pescados.</p>
-  <div class="fd-tools"><input type="search" id="fd-q" placeholder="¿Se puede comer...? Por ejemplo: sushi, mate" aria-label="Buscar un alimento" autocomplete="off"><div class="seg" id="fd-f"><button type="button" data-f="all" aria-pressed="true">Todo</button><button type="button" data-f="e" aria-pressed="false">Evitar</button><button type="button" data-f="m" aria-pressed="false">Con cuidado</button></div></div>
+  <div class="fd-tools"><input type="search" id="fd-q" placeholder="¿Se puede comer...? Por ejemplo: queso, sushi, mate" aria-label="Buscar un alimento" autocomplete="off"><div class="seg" id="fd-f"><button type="button" data-f="all" aria-pressed="true">Todo</button><button type="button" data-f="s" aria-pressed="false">Sí</button><button type="button" data-f="e" aria-pressed="false">Evitar</button><button type="button" data-f="m" aria-pressed="false">Con cuidado</button></div></div>
   <div class="fd-list" id="fd-list" aria-live="polite"></div>
   <h4>En la cocina</h4><ul>${KITCHEN.map(x=>`<li>${x}</li>`).join('')}</ul>
-  <p class="tiny src">Fuentes: Ministerio de Salud de la Nación y Organización Mundial de la Salud.</p>`},
+  <p class="tiny src">Fuentes: Ministerio de Salud de la Nación (Guías Alimentarias para la Población Argentina), Organización Mundial de la Salud y UNICEF.</p>`},
  {id:'alarma',icon:TPI.alarm,bg:'color-mix(in srgb,var(--accent) 22%,var(--surface))',title:'Señales para consultar enseguida',sub:'Cuándo no esperar al próximo control',body:()=>`
   <p>Ante cualquiera de estas señales, consulten enseguida con el obstetra o vayan a la guardia.</p>
   <div class="alarm">${ALARMS.map(a=>`<div class="al"><i aria-hidden="true">!</i><span>${a}</span></div>`).join('')}</div>
@@ -1339,7 +1356,7 @@ let fdQ='',fdF='all';
 function renderFoods(){
   const box=$('#fd-list');if(!box)return;const q=nrm(fdQ.trim());
   const L=FOODS.filter(f=>(fdF==='all'||f[2]===fdF)&&(!q||nrm(f[0]+' '+f[1]+' '+f[3]).includes(q)));
-  box.innerHTML=L.length?L.map((f,i)=>`<div class="fd ${f[2]}" style="animation-delay:${Math.min(i,8)*35}ms"><i class="fd-dot" aria-hidden="true"></i><div class="fd-top"><b>${f[0]}</b><span class="fd-tag">${f[2]==='e'?'Evitar':'Con cuidado'}</span></div><p>${f[1]}</p></div>`).join(''):'<p class="tiny" style="margin:0">No está en esta lista. Ante la duda, consúltenlo con el obstetra.</p>';
+  box.innerHTML=L.length?L.map((f,i)=>`<div class="fd ${f[2]}" style="animation-delay:${Math.min(i,8)*35}ms"><i class="fd-dot" aria-hidden="true"></i><div class="fd-top"><b>${f[0]}</b><span class="fd-tag">${f[2]==='s'?'Recomendado':f[2]==='e'?'Evitar':'Con cuidado'}</span></div><p>${f[1]}</p></div>`).join(''):'<p class="tiny" style="margin:0">No está en esta lista. Ante la duda, consúltenlo con el obstetra.</p>';
   $$('#fd-f [data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===fdF));
 }
 function renderTopics(){
