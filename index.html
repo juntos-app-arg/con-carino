@@ -317,6 +317,9 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
     <button role="tab" data-tri="2" aria-selected="false">3.er trim.</button>
   </div>
   <div id="guide-body" style="display:flex;flex-direction:column;gap:14px"></div>
+  <div class="topics-head" style="display:flex;flex-direction:column;margin-top:4px"><span class="eyebrow">Para tener a mano</span><h3>Alimentos, cuidados y señales</h3></div>
+  <div id="topics" style="display:flex;flex-direction:column;gap:12px"></div>
+  <p class="tiny" style="margin:0">Información general basada en el Ministerio de Salud de la Nación, la OMS y UNICEF. No reemplaza la consulta con su médico u obstetra.</p>
   <div>
     <span class="eyebrow">Lecturas recomendadas</span>
     <div class="books" id="books" style="margin-top:10px"></div>
@@ -344,8 +347,85 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .inline-form input{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:9px 12px}
 .inline-form button{border:0;background:var(--ink);color:var(--bg);border-radius:12px;padding:0 14px;font-weight:700}
 </style>
+<style>
+.topics-head h3{font-size:20px;margin-top:2px}
+.tp{padding:0;overflow:hidden}
+.tp-h{width:100%;border:0;background:none;display:flex;align-items:center;gap:12px;padding:15px 16px;text-align:left;min-height:66px;border-radius:22px}
+.tp-h>i{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;flex:0 0 auto;color:var(--ink)}
+.tp-h .ico{width:22px;height:22px}
+.tp-h>span{flex:1;min-width:0}.tp-h b{display:block;font-family:var(--display);font-size:17px;line-height:1.2}.tp-h small{display:block;font-size:13px;color:var(--muted);line-height:1.35;margin-top:2px}
+.tp-h .chev{width:20px;height:20px;color:var(--muted);transition:transform .4s cubic-bezier(.3,1.4,.5,1);flex:0 0 auto}
+.tp-h[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.tp-b{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.2,.8,.2,1)}
+.tp.open .tp-b{grid-template-rows:1fr}
+.tp-in{overflow:hidden;min-height:0}
+.tp-pad{padding:0 16px 18px;display:flex;flex-direction:column;gap:12px}
+.tp-pad>p{margin:0}
+.tp-pad h4{margin:4px 0 0;font-family:var(--display);font-size:16px}
+.tp-pad ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:7px}
+.src{border-top:1px solid var(--line);padding-top:10px;margin:0}
+.fd-tools{display:flex;flex-direction:column;gap:8px}
+.fd-tools input{border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:11px 13px;width:100%;font-size:16px}
+.fd-list{display:flex;flex-direction:column;gap:8px}
+.fd{display:grid;grid-template-columns:10px minmax(0,1fr);gap:3px 10px;background:var(--bg);border-radius:14px;padding:10px 12px;animation:itemIn .35s both}
+.fd-dot{width:10px;height:10px;border-radius:50%;margin-top:6px}
+.fd.e .fd-dot{background:var(--accent)}.fd.m .fd-dot{background:var(--butter)}
+.fd-top{display:flex;align-items:baseline;justify-content:space-between;gap:4px 8px;flex-wrap:wrap}
+.fd-top b{font-size:15px;line-height:1.3}
+.fd-tag{font-size:11px;font-weight:800;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.fd.e .fd-tag{background:var(--accent-soft);color:var(--ink)}
+.fd.m .fd-tag{background:color-mix(in srgb,var(--butter) 32%,var(--surface));color:var(--ink)}
+.fd p{grid-column:2;margin:0;font-size:13.5px;color:var(--muted);line-height:1.45}
+.alarm{display:flex;flex-direction:column;gap:7px}
+.al{display:flex;gap:10px;align-items:flex-start;background:var(--accent-soft);border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.4}
+.al i{width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;font:800 12px/20px var(--body);font-style:normal;text-align:center;flex:0 0 auto;margin-top:1px}
+.call{display:flex;gap:10px;align-items:center;border:1.5px dashed var(--accent);border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.4}
+.call .ico{color:var(--accent);flex:0 0 auto}.call b{font-family:var(--display);font-size:17px}
+.ci-list{display:flex;flex-direction:column;gap:8px}
+.ci{background:var(--bg);border-radius:14px;padding:10px 12px;line-height:1.45}
+.ci b{display:block;font-size:14.5px}.ci span{font-size:13.5px;color:var(--muted)}
+</style>
+<style>
+.lists-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.pill-btn{display:inline-flex;align-items:center;gap:6px;border:0;background:var(--ink);color:var(--bg);border-radius:999px;padding:9px 15px 9px 11px;font-weight:700;font-size:13px;min-height:42px;flex:0 0 auto}
+.pill-btn .ico{width:18px;height:18px}.pill-btn .ico .fl{fill:color-mix(in srgb,var(--bg) 22%,transparent)}
+.my-lists{display:flex;flex-direction:column;gap:16px}
+.ml-head{display:flex;align-items:center;gap:12px}
+.ml-ico{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:var(--ts);color:var(--t);flex:0 0 auto}
+.ml-ico .ico{width:22px;height:22px}.ml-ico .ico .fl,.sug .ico .fl,.pick .ico .fl{fill:color-mix(in srgb,var(--t) 28%,transparent)}
+.ml-t{flex:1;min-width:0}.ml-t h3{font-size:18px;line-height:1.2;overflow-wrap:anywhere}
+.ml .progress i{background:linear-gradient(90deg,var(--t),color-mix(in srgb,var(--t) 40%,var(--butter)))}
+.ml-it input{accent-color:var(--t)}
+.ml-it label{flex:1;min-width:0;display:flex;flex-direction:column;cursor:pointer;overflow-wrap:anywhere}
+.ml-it label small{font-size:11px;color:var(--muted);line-height:1.3}
+.ml-x{width:36px;height:36px;border:0;background:none;border-radius:11px;color:var(--muted);display:grid;place-items:center;flex:0 0 auto}
+.ml-x:hover{background:var(--bg);color:var(--accent)}
+.ml-x .ico{width:16px;height:16px}
+.ml-it.new{animation:itemIn .45s cubic-bezier(.3,1.4,.5,1)}
+@keyframes itemIn{from{opacity:0;transform:translateX(-14px)}}
+.ml-new{animation:cardIn .6s cubic-bezier(.2,.8,.2,1)}
+.empty-lists{text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 18px}
+.empty-lists .ill{width:120px;height:96px;overflow:visible}
+.empty-lists .ill-float{animation:floaty 5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.empty-lists .ill-heart{animation:beat 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.empty-lists h3{font-size:19px}.empty-lists p{margin:0;color:var(--muted);font-size:14px;max-width:32ch}
+.sug{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.sug button{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 13px 6px 7px;font-weight:700;font-size:13px;min-height:42px}
+.sug button i{width:28px;height:28px;border-radius:10px;display:grid;place-items:center;background:var(--ts);color:var(--t)}
+.sug .ico{width:16px;height:16px}
+.flabel{font-size:13px;font-weight:700}
+.picks{display:flex;flex-wrap:wrap;gap:8px}
+.pick{width:46px;height:46px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);display:grid;place-items:center;color:var(--t)}
+.pick[aria-pressed="true"]{border-color:var(--ink);background:var(--ts)}
+.pick .ico{width:22px;height:22px}
+.tone{width:44px;height:44px;border-radius:50%;border:3px solid var(--surface);box-shadow:0 0 0 1.5px var(--line);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.tone[aria-pressed="true"]{box-shadow:0 0 0 2.5px var(--ink);transform:scale(1.06)}
+.del-list{border:1px solid var(--line);background:none;border-radius:14px;padding:12px;font-weight:700;color:var(--muted);transition:background .25s,color .25s}
+.del-list.armed{background:var(--accent);border-color:var(--accent);color:#fff}
+</style>
 <section class="view" id="v-listas" aria-label="Listas">
-  <div><span class="eyebrow">Para preparar juntos</span><h2 style="font-size:26px">Listas</h2></div>
+  <div class="lists-head"><div><span class="eyebrow">Para preparar juntos</span><h2 style="font-size:26px">Listas</h2></div><button type="button" class="pill-btn" id="new-list"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect class="fl" x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M12 8v8M8 12h8"/></svg>Nueva lista</button></div>
+  <div class="my-lists" id="my-lists"></div>
   <div class="card list-card">
     <div class="row"><h3>Bolso para la maternidad</h3><span class="tiny" id="bag-count">—</span></div>
     <div class="progress"><i id="bag-bar" style="width:0"></i></div>
@@ -474,6 +554,18 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .code-big{font-family:var(--display);font-size:38px;font-weight:800;letter-spacing:.16em;text-align:center;background:var(--lilac-soft);border-radius:20px;padding:18px 10px}
 .err{color:var(--accent);font-size:13px;margin:0;min-height:1em}
 </style>
+<div class="sheet-wrap" id="sh-list" role="dialog" aria-modal="true" aria-labelledby="shl-t">
+  <form class="sheet" id="list-form">
+    <h2 id="shl-t">Nueva lista</h2>
+    <div class="field"><label for="l-name">Nombre de la lista</label><input id="l-name" maxlength="40" placeholder="Ej.: Antojos" autocomplete="off"></div>
+    <div class="field" id="l-sugs-f"><span class="flabel">Ideas para empezar</span><div class="sug" id="l-sugs" style="justify-content:flex-start"></div></div>
+    <div class="field"><span class="flabel">Ícono</span><div class="picks" id="l-icons" role="group" aria-label="Ícono de la lista"></div></div>
+    <div class="field"><span class="flabel">Color</span><div class="picks" id="l-tones" role="group" aria-label="Color de la lista"></div></div>
+    <p class="err" id="l-err"></p>
+    <div class="sheet-actions"><button type="button" class="btn-ghost" data-close>Cancelar</button><button class="btn-main" id="l-save">Crear lista</button></div>
+    <button type="button" class="del-list" id="l-del" hidden>Borrar esta lista</button>
+  </form>
+</div>
 <div class="sheet-wrap" id="sh-moment" role="dialog" aria-modal="true" aria-labelledby="shm-t">
   <form class="sheet" id="moment-form">
     <h2 id="shm-t">Nuevo momento</h2>
@@ -829,7 +921,7 @@ let LOOK=store.get('look',{palette:'lila',mode:'auto'});
 let ME=store.get('me','a');
 let queue=store.get('queue',[]);
 let channel=null;
-const S={moments:[],events:[],bag:[],names:[]};
+const S={moments:[],events:[],bag:[],names:[],lists:[]};
 const save=()=>{};
 const ikey=(k,i)=>k+':'+i;
 const uid=()=>((self.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,'').slice(0,16);
@@ -846,6 +938,8 @@ function derive(){
   S.moments=of('moment').map(x=>({...x.data,id:x.id,likes:{a:on(likes,x.id+'~a'),b:on(likes,x.id+'~b')},comments:comments.filter(c=>c.data.m===x.id).map(c=>({by:c.data.by,t:c.data.t}))}));
   S.events=of('event').map(x=>({...x.data,id:x.id}));
   S.bag=of('bag').sort((a,b)=>(a.data.o||0)-(b.data.o||0)).map(x=>({...x.data,id:x.id}));
+  const litems=of('litem');
+  S.lists=of('list').sort((a,b)=>(a.data.o||0)-(b.data.o||0)).map(x=>({...x.data,id:x.id,items:litems.filter(i=>i.data.l===x.id).sort((a,b)=>(a.data.o||0)-(b.data.o||0)).map(i=>({...i.data,id:i.id}))}));
   S.names=of('name').sort((a,b)=>(a.data.at||'').localeCompare(b.data.at||'')).map(x=>({id:x.id,n:x.data.n,a:on(votes,x.id+'~a'),b:on(votes,x.id+'~b')}));
 }
 const saveLocal=()=>store.set('space',SP);
@@ -897,6 +991,7 @@ function remoteNote(it){const d=it.data||{};const who=d.by?nm(d.by):nm(ME==='a'?
   if(it.kind==='moment')toast(who+' sumó un momento');
   else if(it.kind==='comment')toast(who+' comentó un momento');
   else if(it.kind==='event')toast('Nueva fecha en el calendario');
+  else if(it.kind==='list')toast(who+' creó una lista nueva');
 }
 let syncState='ok';
 function setSync(s){syncState=s;const el=$('#sync');if(!el)return;
@@ -1097,6 +1192,168 @@ $('#reset').onclick=()=>{const b=$('#reset');if(!b.dataset.sure){b.dataset.sure=
 /* ---------- Persona de este teléfono ---------- */
 function setMe(k){ME=k;store.set('me',k);derive();$('#me-avatar').textContent=nm(k)[0];$('#me-avatar').className='me-av av-'+k;renderAll()}
 
+/* ---------- Listas propias ---------- */
+const LIC={
+ heart:'<path class="fl" d="M12 20.5c-4.6-3-8-6.4-8-10.6A4.4 4.4 0 0 1 12 7.3a4.4 4.4 0 0 1 8 2.6c0 4.2-3.4 7.6-8 10.6z"/><path d="M12 20.5c-4.6-3-8-6.4-8-10.6A4.4 4.4 0 0 1 12 7.3a4.4 4.4 0 0 1 8 2.6c0 4.2-3.4 7.6-8 10.6z"/>',
+ crave:'<path class="fl" d="M6.5 10.5a5.5 5.5 0 0 1 11 0z"/><path d="M6.5 10.5a5.5 5.5 0 0 1 11 0zM7.5 10.5h9L12 21zM9.6 13.4l3.9 2.6M14.4 13.4l-3.3 2.2"/><path d="M12 5v-1.5"/>',
+ home:'<path class="fl" d="M4 11 12 4l8 7v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 11 12 4l8 7v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM9.5 21v-5.5h5V21"/>',
+ bag:'<path class="fl" d="M5 8h14l-1.2 11a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M5 8h14l-1.2 11a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8zM9 10V6.5a3 3 0 0 1 6 0V10"/>',
+ gift:'<rect class="fl" x="4" y="9" width="16" height="11" rx="2.5"/><rect x="4" y="9" width="16" height="11" rx="2.5"/><path d="M12 9v11M4 13h16M12 9c-1.5-3.5-5-4-5-1.5S11 9 12 9zm0 0c1.5-3.5 5-4 5-1.5S13 9 12 9z"/>',
+ star:'<path class="fl" d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>'};
+const LICN={heart:'Corazón',crave:'Antojo',home:'Casa',bag:'Compras',gift:'Regalo',star:'Estrella'};
+const icoL=k=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${LIC[k]||LIC.heart}</svg>`;
+const TONE={accent:['var(--accent)','var(--accent-soft)'],lilac:['var(--lilac)','var(--lilac-soft)'],sage:['var(--sage)','var(--sage-soft)'],butter:['var(--butter)','color-mix(in srgb,var(--butter) 30%,var(--surface))']};
+const toneV=k=>{const t=TONE[k]||TONE.accent;return `--t:${t[0]};--ts:${t[1]}`};
+const SUGS=[['Antojos','crave','accent'],['Para el cuarto','home','lilac'],['Compras para el bebé','bag','sage'],['Ideas de regalo','gift','butter']];
+const ICON_X='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>';
+const ICON_DOTS='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="18" cy="12" r="1.5" fill="currentColor"/></svg>';
+const LISTS_ILL='<svg class="ill" viewBox="0 0 120 96" aria-hidden="true"><ellipse cx="58" cy="90" rx="34" ry="4" fill="var(--line)"/><g class="ill-float"><rect x="28" y="12" width="60" height="72" rx="12" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/><rect x="44" y="6" width="28" height="12" rx="6" fill="var(--lilac-soft)" stroke="var(--lilac)" stroke-width="2"/><rect x="38" y="30" width="11" height="11" rx="3.5" fill="var(--sage)"/><path d="m40.8 35.6 2.2 2.2 3.8-4.2" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="54" y="33" width="26" height="5" rx="2.5" fill="var(--line)"/><rect x="38" y="48" width="11" height="11" rx="3.5" fill="none" stroke="var(--accent)" stroke-width="2"/><rect x="54" y="51" width="22" height="5" rx="2.5" fill="var(--line)"/><rect x="38" y="66" width="11" height="11" rx="3.5" fill="none" stroke="var(--line)" stroke-width="2"/><rect x="54" y="69" width="16" height="5" rx="2.5" fill="var(--line)"/></g><g class="ill-heart"><circle cx="94" cy="24" r="13" fill="var(--accent)"/><path d="M94 31c-3.6-2.3-6-4.7-6-7.4a3.1 3.1 0 0 1 6-1.4 3.1 3.1 0 0 1 6 1.4c0 2.7-2.4 5.1-6 7.4z" fill="#fff"/></g></svg>';
+const reduceM=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+let newItemId=null,newListId=null;
+const sugBtns=attr=>SUGS.map((s,i)=>`<button type="button" ${attr}="${i}" style="${toneV(s[2])}"><i>${icoL(s[1])}</i>${s[0]}</button>`).join('');
+function renderMyLists(){
+  const box=$('#my-lists');if(!box)return;
+  if(!S.lists.length){box.innerHTML=`<div class="card empty-lists">${LISTS_ILL}<h3>Sus propias listas</h3><p>Antojos, cosas para el cuarto, ideas de regalo. Creen las listas que quieran y suman cosas los dos.</p><div class="sug">${sugBtns('data-quick')}</div></div>`;return}
+  const ae=document.activeElement,keep=ae&&ae.closest&&ae.closest('.ml [data-add]')?{l:ae.closest('[data-l]').dataset.l,v:ae.value,ss:ae.selectionStart}:null;
+  const old={};box.querySelectorAll('.ml').forEach(c=>{const i=c.querySelector('.progress i');if(i)old[c.dataset.l]=i.style.width});
+  box.innerHTML=S.lists.map(l=>{const n=l.items.length,d=l.items.filter(x=>x.done).length;
+    return `<article class="card list-card ml${l.id===newListId?' ml-new':''}" data-l="${l.id}" style="${toneV(l.tone)}">
+    <div class="ml-head"><i class="ml-ico">${icoL(l.icon)}</i><div class="ml-t"><h3>${esc(l.name)}</h3><span class="tiny">${n?d+' de '+n+' listos':'Todavía vacía'} · la creó ${esc(nm(l.by))}</span></div><button type="button" class="icon-btn" data-edit aria-label="Editar la lista ${esc(l.name)}">${ICON_DOTS}</button></div>
+    ${n?`<div class="progress"><i data-w="${n?d/n*100:0}" style="width:${old[l.id]||'0%'}"></i></div>`:''}
+    <div class="ml-items">${l.items.map(it=>`<div class="chk ml-it${it.done?' done':''}${it.id===newItemId?' new':''}" data-i="${it.id}"><input type="checkbox" id="li${it.id}" ${it.done?'checked':''}><label for="li${it.id}"><span>${esc(it.t)}</span><small>${it.done&&it.doneBy?'Listo por '+esc(nm(it.doneBy)):'Lo sumó '+esc(nm(it.by))}</small></label><button type="button" class="ml-x" data-x aria-label="Quitar ${esc(it.t)}">${ICON_X}</button></div>`).join('')}</div>
+    <form class="inline-form" data-add><input placeholder="Sumar a ${esc(l.name)}" aria-label="Nuevo ítem para ${esc(l.name)}" maxlength="120" autocomplete="off"><button>Agregar</button></form></article>`}).join('');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>box.querySelectorAll('.progress i[data-w]').forEach(i=>i.style.width=i.dataset.w+'%')));
+  if(keep){const ni=box.querySelector(`.ml[data-l="${keep.l}"] [data-add] input`);if(ni){ni.value=keep.v;ni.focus({preventScroll:true});try{ni.setSelectionRange(keep.ss,keep.ss)}catch(e){}}}
+  newItemId=null;newListId=null;
+}
+const findL=el=>{const c=el.closest('[data-l]');return c?S.lists.find(l=>String(l.id)===c.dataset.l):null};
+const rawL=id=>{const x=SP.items[ikey('list',id)];return x?x.data:{}};
+const rawI=id=>{const x=SP.items[ikey('litem',id)];return x?x.data:{}};
+function addList(name,icon,tone){const id=uid();newListId=id;put('list',id,{name,icon,tone,by:ME,o:Date.now()});return {id}}
+function focusList(id){const c=document.querySelector(`.ml[data-l="${id}"]`);if(!c)return;c.scrollIntoView({behavior:reduceM()?'auto':'smooth',block:'center'});setTimeout(()=>{const i=c.querySelector('[data-add] input');if(i)i.focus({preventScroll:true})},380)}
+$('#my-lists').addEventListener('click',e=>{
+  const q=e.target.closest('[data-quick]');if(q){const s=SUGS[+q.dataset.quick];const l=addList(s[0],s[1],s[2]);toast('Lista creada');focusList(l.id);return}
+  const ed=e.target.closest('[data-edit]');if(ed){const l=findL(ed);if(l)openListSheet(l.id);return}
+  const x=e.target.closest('[data-x]');if(x){const l=findL(x);const row=x.closest('[data-i]');if(!l||!row)return;const id=row.dataset.i;let gone=false;const fin=()=>{if(gone)return;gone=true;put('litem',id,rawI(id),true)};
+    if(row.animate&&!reduceM()){x.disabled=true;row.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX(28px)'}],{duration:220,easing:'ease-in',fill:'forwards'}).onfinish=fin}else fin()}
+});
+$('#my-lists').addEventListener('change',e=>{const c=e.target;if(c.type!=='checkbox')return;const l=findL(c);if(!l)return;const it=l.items.find(i=>i.id===c.closest('[data-i]').dataset.i);if(!it)return;put('litem',it.id,{...rawI(it.id),done:c.checked?1:0,doneBy:c.checked?ME:null})});
+$('#my-lists').addEventListener('submit',e=>{e.preventDefault();const f=e.target;const inp=f.querySelector('input');const v=inp.value.trim();if(!v)return;const l=findL(f);if(!l)return;inp.value='';const id=uid();newItemId=id;put('litem',id,{l:l.id,t:v,done:0,by:ME,o:Date.now()});const ni=document.querySelector(`.ml[data-l="${l.id}"] [data-add] input`);if(ni)ni.focus({preventScroll:true})});
+
+/* Hoja para crear o editar una lista */
+let editL=null,lIcon='heart',lTone='accent',delArm=0,delT=null;
+function paintPicks(){
+  $('#l-icons').innerHTML=Object.keys(LIC).map(k=>`<button type="button" class="pick" data-ic="${k}" aria-pressed="${k===lIcon}" aria-label="${LICN[k]}" style="${toneV(lTone)}">${icoL(k)}</button>`).join('');
+  $('#l-tones').innerHTML=Object.keys(TONE).map((k,i)=>`<button type="button" class="tone" data-tn="${k}" aria-pressed="${k===lTone}" aria-label="Color ${i+1}" style="background:${TONE[k][0]}"></button>`).join('');
+}
+function disarmDel(){delArm=0;clearTimeout(delT);const b=$('#l-del');b.classList.remove('armed');b.textContent='Borrar esta lista'}
+function openListSheet(id){
+  editL=id!=null?S.lists.find(l=>l.id===id)||null:null;
+  $('#shl-t').textContent=editL?'Editar lista':'Nueva lista';
+  $('#l-name').value=editL?editL.name:'';$('#l-err').textContent='';
+  lIcon=editL?editL.icon:'heart';lTone=editL?editL.tone:'accent';
+  $('#l-sugs-f').style.display=editL?'none':'flex';$('#l-sugs').innerHTML=sugBtns('data-sg');
+  $('#l-del').hidden=!editL;disarmDel();
+  $('#l-save').textContent=editL?'Guardar cambios':'Crear lista';
+  paintPicks();openSheet('#sh-list');
+}
+$('#new-list').onclick=()=>openListSheet(null);
+$('#l-icons').onclick=e=>{const b=e.target.closest('[data-ic]');if(!b)return;lIcon=b.dataset.ic;paintPicks()};
+$('#l-tones').onclick=e=>{const b=e.target.closest('[data-tn]');if(!b)return;lTone=b.dataset.tn;paintPicks()};
+$('#l-sugs').onclick=e=>{const b=e.target.closest('[data-sg]');if(!b)return;const s=SUGS[+b.dataset.sg];$('#l-name').value=s[0];lIcon=s[1];lTone=s[2];$('#l-err').textContent='';paintPicks()};
+$('#l-del').onclick=()=>{if(!editL)return;const b=$('#l-del');
+  if(!delArm){delArm=1;b.classList.add('armed');b.textContent='Tocá de nuevo para borrar «'+editL.name+'»';clearTimeout(delT);delT=setTimeout(disarmDel,4000);return}
+  const gone=editL;editL=null;disarmDel();closeSheets();gone.items.forEach(it=>put('litem',it.id,rawI(it.id),true));put('list',gone.id,rawL(gone.id),true);toast('Lista borrada')};
+$('#list-form').onsubmit=e=>{e.preventDefault();const v=$('#l-name').value.trim();
+  if(!v){$('#l-err').textContent='Pónganle un nombre a la lista.';return}
+  if(S.lists.some(l=>l!==editL&&l.name.toLowerCase()===v.toLowerCase())){$('#l-err').textContent='Ya tienen una lista con ese nombre.';return}
+  if(editL){put('list',editL.id,{...rawL(editL.id),name:v,icon:lIcon,tone:lTone});closeSheets();toast('Lista actualizada');return}
+  const l=addList(v,lIcon,lTone);closeSheets();toast('Lista creada');focusList(l.id)};
+/* ---------- Guía: temas para tener a mano ---------- */
+const nrm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const FOODS=[
+ ['Carne cruda o jugosa','Cocinarla bien, sin partes rosadas ni jugo rojo: previene la toxoplasmosis y la bacteria que causa el síndrome urémico hemolítico.','e','asado vacio bife hamburguesa carpaccio tartar jugosa vuelta y vuelta pollo cerdo milanesa carne'],
+ ['Fiambres crudos y embutidos curados','Salame, jamón crudo, bondiola o longaniza no se cocinan y pueden transmitir toxoplasmosis y listeria.','e','salame salamin jamon crudo bondiola longaniza chorizo seco picada fiambre'],
+ ['Leche y quesos sin pasteurizar','Los de campo o artesanales sin pasteurizar pueden transmitir listeria y brucelosis. Revisen que la etiqueta diga pasteurizado.','e','leche cruda queso de campo artesanal sin pasteurizar ordeñe'],
+ ['Huevo crudo o poco cocido','Mayonesa casera, mousse, tiramisú o huevo pasado por agua: riesgo de salmonela. Mejor con la yema y la clara firmes.','e','huevo mayonesa casera mousse tiramisu merengue pasado por agua poche'],
+ ['Pescados y mariscos crudos','Sushi, ceviche u ostras crudas pueden tener parásitos y bacterias. Bien cocidos, sí.','e','sushi ceviche ostras mariscos sashimi pescado crudo rabas'],
+ ['Pescados grandes con mucho mercurio','Pez espada, tiburón o cazón, atún rojo y caballa real: el mercurio afecta el desarrollo del sistema nervioso del bebé.','e','pez espada tiburon cazon atun rojo caballa mercurio'],
+ ['Alcohol','No hay una cantidad segura en el embarazo, tampoco cerveza, vino ni un poquito para brindar.','e','alcohol vino cerveza fernet champagne sidra trago brindis'],
+ ['Bebidas energizantes','Tienen mucha cafeína y otros estimulantes: mejor evitarlas.','e','energizante speed red bull monster'],
+ ['Hígado y paté','Tienen mucha vitamina A, que en exceso no es buena para el bebé, y el paté además puede tener listeria.','e','higado pate'],
+ ['Brotes crudos','Alfalfa, soja o porotos germinados crudos pueden tener bacterias difíciles de lavar. Cocidos, sí.','e','brotes alfalfa soja germinados'],
+ ['Infusiones de hierbas medicinales','Algunas, como la ruda o el poleo, pueden ser peligrosas. Consulten antes de tomar cualquier té de yuyos o suplemento.','e','ruda poleo yuyos te de hierbas infusion boldo suplemento vitaminas'],
+ ['Café, mate, té y gaseosas cola','Tienen cafeína. La OMS recomienda no pasar de 300 mg por día, unas tres tazas chicas de café, y el mate también suma.','m','cafe mate te cafeina coca cola gaseosa terere cortado'],
+ ['Quesos blandos o con moho','Brie, camembert, azul o roquefort solo bien cocidos y calientes, por ejemplo gratinados, por la listeria.','m','brie camembert azul roquefort queso blando moho'],
+ ['Fiambres cocidos y salchichas','Jamón cocido, mortadela o salchichas: mejor comerlos calentados hasta que humeen, por la listeria.','m','jamon cocido mortadela salchicha pancho fiambre sandwich tostado'],
+ ['Atún en lata y otros pescados','El pescado es muy bueno en el embarazo. Elijan variedades chicas como merluza, sardina o salmón, y el atún en lata con moderación.','m','atun lata merluza sardina salmon pescado'],
+ ['Frutas y verduras sin lavar','Lávenlas bien con agua segura, también las que se pelan: la tierra puede tener toxoplasma.','m','frutas verduras lechuga ensalada lavar tierra rucula'],
+ ['Sobras y comida preparada','Guárdenla en la heladera enseguida y recaliéntenla hasta que humee. Mejor no comer la que estuvo horas fuera.','m','sobras comida preparada rotiseria recalentar delivery heladera tupper'],
+ ['Dulces, frituras y ultraprocesados','No están prohibidos, pero conviene que sean la excepción: tienen mucha azúcar, grasa y sal.','m','dulce azucar golosinas chocolate frituras papas fritas ultraprocesados facturas alfajor helado antojo']];
+const KITCHEN=['Lavarse las manos antes de cocinar y después de tocar carne cruda, tierra o mascotas.','Usar tablas y cuchillos distintos para lo crudo y lo cocido.','Mantener la heladera a 5 °C o menos.','Si hay gato, que otra persona limpie la piedra sanitaria. Para la jardinería, usar guantes.'];
+const ALARMS=['Sangrado o pérdida de líquido por la vagina.','Dolor de panza fuerte o que no se va.','Fiebre de 38 °C o más, o escalofríos.','Dolor de cabeza muy fuerte, visión borrosa, lucecitas o zumbidos en los oídos.','Hinchazón repentina de la cara, las manos o los pies.','Vómitos que no la dejan retener líquidos.','Ardor o dolor al orinar.','Contracciones regulares antes de la semana 37.','Que el bebé se mueva mucho menos de lo habitual, una vez que ya se sienten sus movimientos.'];
+const CARE=[
+ ['Controles','Empezar antes de la semana 12 y no faltar. La OMS recomienda al menos 8 encuentros con el equipo de salud durante el embarazo.'],
+ ['Ácido fólico y hierro','Ayudan a prevenir defectos del tubo neural y anemia. La dosis la indica el equipo médico.'],
+ ['Vacunas del embarazo','Antigripal en cualquier trimestre, triple bacteriana acelular desde la semana 20 y la vacuna contra el virus sincicial respiratorio entre las semanas 32 y 36. Son gratuitas en vacunatorios públicos.'],
+ ['Análisis de rutina','En Argentina incluyen, entre otros, grupo y factor, VIH, sífilis, hepatitis B, Chagas y toxoplasmosis.'],
+ ['Moverse','Si el embarazo va bien y el obstetra lo aprueba, la OMS recomienda al menos 150 minutos por semana de actividad moderada, como caminar.'],
+ ['Cero tabaco','Ni cigarrillo ni vapeador, y lejos del humo de otros.'],
+ ['Medicamentos','Ninguno sin indicación médica, tampoco los de venta libre.'],
+ ['Descanso','Dormir lo que se pueda y, desde el tercer trimestre, preferir dormir de costado.']];
+const NEWBORN=[
+ ['Sueño seguro','Siempre boca arriba, en su cuna y en la misma habitación que ustedes, con colchón firme y sin almohadas, chichoneras ni peluches.'],
+ ['Lactancia','La OMS y UNICEF recomiendan empezar en la primera hora de vida y dar solo leche materna los primeros 6 meses. Si cuesta, pidan ayuda en la maternidad: es muy común.'],
+ ['En el auto','Desde la salida de la clínica, en su silla (el huevito) mirando hacia atrás y en el asiento trasero.'],
+ ['Antes del alta','Recibe las vacunas BCG y hepatitis B, y le hacen la pesquisa neonatal (la prueba del talón) y el control de audición.'],
+ ['Trámites','Inscribir el nacimiento en el Registro Civil (muchas maternidades tienen oficina) para la partida y el primer DNI. Consulten en ANSES por la asignación por nacimiento.'],
+ ['Licencias','Por la Ley de Contrato de Trabajo, la licencia por maternidad es de 90 días y la de paternidad de 2. Muchos convenios dan más: vale la pena revisarlo.'],
+ ['Cuándo consultar','Enseguida si tiene fiebre, rechaza el pecho o la mamadera varias veces, está muy decaído, respira con esfuerzo o tiene la piel muy amarilla.']];
+const TPI={
+ food:'<svg class="ico" viewBox="0 0 24 24"><path class="fl" d="M12 7.5c2-2 7-2 7 4 0 5-3.5 9-6 8.5-.6-.1-1.4-.1-2 0C8.5 20.5 5 16.5 5 11.5c0-6 5-6 7-4z"/><path d="M12 7.5c2-2 7-2 7 4 0 5-3.5 9-6 8.5-.6-.1-1.4-.1-2 0C8.5 20.5 5 16.5 5 11.5c0-6 5-6 7-4zM12 7.5c0-2 1-3.5 3-4"/><path d="M8.5 11c0-1.2.6-2 1.5-2.3"/></svg>',
+ alarm:'<svg class="ico" viewBox="0 0 24 24"><path class="fl" d="M12 3.5 20 7v5c0 4.5-3.4 7.8-8 9-4.6-1.2-8-4.5-8-9V7z"/><path d="M12 3.5 20 7v5c0 4.5-3.4 7.8-8 9-4.6-1.2-8-4.5-8-9V7zM12 8.5v4.5M12 16.2v.01"/></svg>',
+ care:'<svg class="ico" viewBox="0 0 24 24"><path class="fl" d="M5 19c0-8 5-13 14-14 0 9-5 14-14 14z"/><path d="M5 19c0-8 5-13 14-14 0 9-5 14-14 14zM5 19l8-8M10 14h3.5M13 11V7.5"/></svg>',
+ baby:'<svg class="ico" viewBox="0 0 24 24"><path class="fl" d="M4 11h13.5a6.75 6.75 0 0 1-13.5 0z"/><path d="M4 11h13.5a6.75 6.75 0 0 1-13.5 0zM11 11V4.3a6.7 6.7 0 0 1 6.5 6.7M17.5 11l2-3.5H21"/><circle cx="7.5" cy="20.2" r="1.5"/><circle cx="14" cy="20.2" r="1.5"/></svg>'};
+const ICON_CHEV='<svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 9.5 5.5 5.5 5.5-5.5"/></svg>';
+const ICON_PHONE='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path class="fl" d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4.5 5.5a2 2 0 0 1 2-2z"/><path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4.5 5.5a2 2 0 0 1 2-2z"/></svg>';
+const ciList=a=>`<div class="ci-list">${a.map(x=>`<div class="ci"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>`;
+const TOPICS=[
+ {id:'comida',icon:TPI.food,bg:'var(--accent-soft)',title:'Alimentos a evitar o cuidar',sub:'Qué no comer, qué comer con cuidado y por qué',body:()=>`
+  <p>En la comida se cuidan sobre todo dos infecciones que pueden afectar al bebé, la toxoplasmosis y la listeriosis. También el alcohol y el mercurio de algunos pescados.</p>
+  <div class="fd-tools"><input type="search" id="fd-q" placeholder="¿Se puede comer...? Por ejemplo: sushi, mate" aria-label="Buscar un alimento" autocomplete="off"><div class="seg" id="fd-f"><button type="button" data-f="all" aria-pressed="true">Todo</button><button type="button" data-f="e" aria-pressed="false">Evitar</button><button type="button" data-f="m" aria-pressed="false">Con cuidado</button></div></div>
+  <div class="fd-list" id="fd-list" aria-live="polite"></div>
+  <h4>En la cocina</h4><ul>${KITCHEN.map(x=>`<li>${x}</li>`).join('')}</ul>
+  <p class="tiny src">Fuentes: Ministerio de Salud de la Nación y Organización Mundial de la Salud.</p>`},
+ {id:'alarma',icon:TPI.alarm,bg:'color-mix(in srgb,var(--accent) 22%,var(--surface))',title:'Señales para consultar enseguida',sub:'Cuándo no esperar al próximo control',body:()=>`
+  <p>Ante cualquiera de estas señales, consulten enseguida con el obstetra o vayan a la guardia.</p>
+  <div class="alarm">${ALARMS.map(a=>`<div class="al"><i aria-hidden="true">!</i><span>${a}</span></div>`).join('')}</div>
+  <div class="call">${ICON_PHONE}<div>En una emergencia llamen al <b>107</b> o al <b>911</b>. Agenden también el teléfono de la guardia de su maternidad.</div></div>
+  <p class="tiny src">Fuente: Ministerio de Salud de la Nación.</p>`},
+ {id:'cuidados',icon:TPI.care,bg:'var(--sage-soft)',title:'Cuidados de todos los días',sub:'Controles, vacunas, movimiento y descanso',body:()=>`
+  ${ciList(CARE)}
+  <p class="tiny src">Fuentes: Ministerio de Salud de la Nación (calendario de vacunación y control prenatal) y Organización Mundial de la Salud.</p>`},
+ {id:'llegada',icon:TPI.baby,bg:'var(--lilac-soft)',title:'Cuando llegue el bebé',sub:'Lo que conviene saber de antemano',body:()=>`
+  ${ciList(NEWBORN)}
+  <p class="tiny src">Fuentes: Ministerio de Salud de la Nación, OMS y UNICEF.</p>`}];
+let fdQ='',fdF='all';
+function renderFoods(){
+  const box=$('#fd-list');if(!box)return;const q=nrm(fdQ.trim());
+  const L=FOODS.filter(f=>(fdF==='all'||f[2]===fdF)&&(!q||nrm(f[0]+' '+f[1]+' '+f[3]).includes(q)));
+  box.innerHTML=L.length?L.map((f,i)=>`<div class="fd ${f[2]}" style="animation-delay:${Math.min(i,8)*35}ms"><i class="fd-dot" aria-hidden="true"></i><div class="fd-top"><b>${f[0]}</b><span class="fd-tag">${f[2]==='e'?'Evitar':'Con cuidado'}</span></div><p>${f[1]}</p></div>`).join(''):'<p class="tiny" style="margin:0">No está en esta lista. Ante la duda, consúltenlo con el obstetra.</p>';
+  $$('#fd-f [data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===fdF));
+}
+function renderTopics(){
+  $('#topics').innerHTML=TOPICS.map((t,i)=>`<div class="card tp${i===0?' open':''}" data-tp="${t.id}"><button type="button" class="tp-h" aria-expanded="${i===0}" aria-controls="tpb-${t.id}"><i style="background:${t.bg}">${t.icon}</i><span><b>${t.title}</b><small>${t.sub}</small></span>${ICON_CHEV}</button><div class="tp-b" id="tpb-${t.id}"${i===0?'':' inert'}><div class="tp-in"><div class="tp-pad">${t.body()}</div></div></div></div>`).join('');
+  renderFoods();
+}
+$('#topics').addEventListener('click',e=>{
+  const h=e.target.closest('.tp-h');
+  if(h){const c=h.closest('.tp');const o=!c.classList.contains('open');c.classList.toggle('open',o);h.setAttribute('aria-expanded',o);const b=c.querySelector('.tp-b');if(o){b.removeAttribute('inert');setTimeout(()=>c.scrollIntoView({behavior:reduceM()?'auto':'smooth',block:'nearest'}),260)}else b.setAttribute('inert','');return}
+  const f=e.target.closest('[data-f]');if(f){fdF=f.dataset.f;renderFoods()}
+});
+$('#topics').addEventListener('input',e=>{if(e.target.id==='fd-q'){fdQ=e.target.value;renderFoods()}});
+renderTopics();
+
 /* ---------- Navegación ---------- */
 const VIEWS=['inicio','momentos','calendario','guia','listas','ajustes'];
 function go(v){$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));$$('.tabs button,.gear').forEach(b=>b.dataset.go===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(v==='ajustes')renderSettings();window.scrollTo({top:0});if(location.hash!=='#'+v)history.replaceState(null,'','#'+v)}
@@ -1181,7 +1438,7 @@ function confetti(){if(window.matchMedia&&matchMedia('(prefers-reduced-motion: r
 
 let toastT;function toast(t){$('#toast-t').textContent=t;const el=$('#toast');el.classList.remove('on');void el.offsetWidth;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2000)}
 function revealCards(){document.body.classList.remove('loading');document.body.classList.add('reveal');$$('.view.on .card').forEach((c,i)=>c.style.animationDelay=(i*90)+'ms');setTimeout(()=>{document.body.classList.remove('reveal');$$('.card').forEach(c=>c.style.animationDelay='')},1400)}
-function renderAll(){renderHome();renderMoments();renderCal();renderGuide();renderLists();if($('#v-ajustes').classList.contains('on'))renderSettings()}
+function renderAll(){renderHome();renderMoments();renderCal();renderGuide();renderLists();renderMyLists();if($('#v-ajustes').classList.contains('on'))renderSettings()}
 (function boot(){
   applyLook();
   const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
