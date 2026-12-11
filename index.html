@@ -1797,10 +1797,10 @@ function fq(q,u){
   return u==='u'?f(q)+' u.':f(q)+' '+u;
 }
 function shopList(k,sc){
-  const o=effOrder(k),r=sc==='a'?[0,3]:sc==='b'?[4,6]:[0,6],m={};
-  for(let i=r[0];i<=r[1];i++)RB[o[i]].ing.forEach(([n,q,u,s])=>{const key=s==='d'?n:n+'|'+u;const e=m[key]||(m[key]={n,u:s==='d'?'':u,q:0,s});if(s!=='d')e.q+=q});
-  const out={v:[],c:[],l:[],a:[],d:[]};Object.values(m).forEach(e=>out[e.s].push(e));
-  for(const s in out)out[s].sort((a,b)=>a.n.localeCompare(b.n,'es'));
+  const o=effOrder(k),r=sc==='a'?[0,3]:sc==='b'?[4,6]:[0,6],m={};let cooked=0;
+  for(let i=r[0];i<=r[1];i++){if(S.meal.done['c~'+k+'~'+o[i]]){cooked++;continue}RB[o[i]].ing.forEach(([n,q,u,s])=>{const key=s==='d'?n:n+'|'+u;const e=m[key]||(m[key]={n,u:s==='d'?'':u,q:0,s});if(s!=='d')e.q+=q})}
+  const out={v:[],c:[],l:[],a:[],d:[]};out.cooked=cooked;Object.values(m).forEach(e=>out[e.s].push(e));
+  for(const s in RC_SEC)out[s].sort((a,b)=>a.n.localeCompare(b.n,'es'));
   return out;
 }
 const buyId=e=>slug(e.n+e.u);
@@ -1854,7 +1854,8 @@ function renderRcShop(k){
     <div class="card rc-sum"><div class="row"><h3>${d} de ${n} ya resueltos</h3><span class="tiny">tildá lo que tengan o compren</span></div><div class="progress"><i style="width:${n?d/n*100:0}%"></i></div>
     <div class="rc-acts"><button type="button" class="btn-ghost" id="rc-share">Compartir lista</button><button type="button" class="btn-ghost" id="rc-tolist">Pasar a Listas</button></div></div>
     ${secs}
-    <p class="tiny" style="margin:0">Las cantidades suman todas las recetas del período, con 4 porciones cada una. Los básicos de la despensa (aceite, sal, especias, pan rallado) quedan como "revisar" para no comprar de más.</p>`;
+    ${L.cooked?`<p class="tiny rc-cooked" style="margin:0">${L.cooked===1?'Una receta ya cocinada no se cuenta':L.cooked+' recetas ya cocinadas no se cuentan'}: las que tienen la cena tildada salen de la lista. Si destildás una, vuelve a sumarse.</p>`:''}
+    <p class="tiny" style="margin:0">Las cantidades suman las recetas que todavía faltan cocinar, con 4 porciones cada una. Los básicos de la despensa (aceite, sal, especias, pan rallado) quedan como "revisar" para no comprar de más.</p>`;
 }
 function renderRcBank(){
   $$('#rc-filters button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===RC.f));
