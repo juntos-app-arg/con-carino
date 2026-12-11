@@ -7,7 +7,7 @@ create table if not exists public.cc_spaces(
 );
 create table if not exists public.cc_items(
   space_code text not null references public.cc_spaces(code) on delete cascade,
-  kind text not null check (kind in ('moment','like','comment','event','bag','name','vote','list','litem')),
+  kind text not null check (kind in ('moment','like','comment','event','bag','name','vote','list','litem','meal')),
   id text not null check (length(id) <= 64),
   data jsonb not null default '{}'::jsonb,
   deleted boolean not null default false,
