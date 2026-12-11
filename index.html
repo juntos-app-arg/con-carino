@@ -283,6 +283,8 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin-top:12px}
 .legend span{display:inline-flex;align-items:center;gap:5px}.legend i{width:8px;height:8px;border-radius:50%}
 .ev-list{display:flex;flex-direction:column;gap:10px}
+.gcal{margin-left:auto;flex:0 0 auto;font-size:12px;font-weight:700;color:var(--ink);border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 10px;text-decoration:none;white-space:nowrap}
+.ev .gcal+.del{margin-left:0}
 .ev{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px}
 .ev .bar{width:5px;align-self:stretch;border-radius:4px;flex:0 0 auto}
 .ev b{display:block;font-size:15px;line-height:1.25}
@@ -1299,6 +1301,10 @@ function refEvents(){const p=preg();const at=(w,t)=>({id:'r'+w,title:t,date:iso(
   return [at(11,'Ventana habitual de la eco del primer trimestre (sem. 11 a 14)'),at(20,'Ventana habitual de la eco morfológica (sem. 20 a 24)'),at(24,'Ventana habitual de la prueba de glucosa (sem. 24 a 28)'),at(35,'Ventana habitual del estudio de estreptococo (sem. 35 a 37)'),{id:'fpp',title:'Fecha probable de parto',date:S.fpp,type:'especial',ref:true}]}
 const allEvents=()=>[...S.events,...refEvents()].sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||''));
 let calM=new Date(todayD().getFullYear(),todayD().getMonth(),1),selDay=null;
+const gcalUrl=e=>{const d=String(e.date).replace(/-/g,'');let dates;
+  if(e.time){const [h,m]=e.time.split(':').map(Number);const st=d+'T'+String(h).padStart(2,'0')+String(m).padStart(2,'0')+'00';const en=new Date(+parse(e.date)+(h*60+m+60)*60000);dates=st+'/'+iso(en).replace(/-/g,'')+'T'+String(en.getHours()).padStart(2,'0')+String(en.getMinutes()).padStart(2,'0')+'00'}
+  else{const nx=iso(new Date(+parse(e.date)+DAY)).replace(/-/g,'');dates=d+'/'+nx}
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(e.title)+'&dates='+dates+'&details='+encodeURIComponent('Agregado desde Con cariño')+'&ctz=America%2FArgentina%2FCordoba'};
 function renderCal(){
   $('#cal-title').textContent=calM.toLocaleDateString('es-AR',{month:'long',year:'numeric'});
   const ev=allEvents();const first=(calM.getDay()+6)%7;const n=new Date(calM.getFullYear(),calM.getMonth()+1,0).getDate();
@@ -1311,7 +1317,7 @@ function renderCal(){
   const list=selDay?ev.filter(e=>e.date===selDay):ev.filter(e=>e.date>=t).slice(0,6);
   $('#ev-list-title').textContent=selDay?fmt(parse(selDay),{weekday:'long',day:'numeric',month:'long'}):'Próximas fechas';
   $('#ev-all').hidden=!selDay;
-  $('#ev-list').innerHTML=list.length?list.map(e=>`<div class="ev${e.ref?' ref':''}"><span class="bar t-${e.ref&&e.type!=='especial'?'ref':e.type}"></span><div><b>${esc(e.title)}</b><span>${fmt(parse(e.date),{weekday:'short',day:'numeric',month:'short'})}${e.time?' · '+e.time:''} · semana ${weekAt(e.date)}</span></div>${e.ref?'':`<button class="del" data-del="${esc(e.id)}">Quitar</button>`}</div>`).join(''):'<p class="tiny">Nada cargado para este día.</p>';
+  $('#ev-list').innerHTML=list.length?list.map(e=>`<div class="ev${e.ref?' ref':''}"><span class="bar t-${e.ref&&e.type!=='especial'?'ref':e.type}"></span><div><b>${esc(e.title)}</b><span>${fmt(parse(e.date),{weekday:'short',day:'numeric',month:'short'})}${e.time?' · '+e.time:''} · semana ${weekAt(e.date)}</span></div><a class="gcal" href="${gcalUrl(e)}" target="_blank" rel="noopener" aria-label="Agregar ${esc(e.title)} a Google Calendar">Google Calendar</a>${e.ref?'':`<button class="del" data-del="${esc(e.id)}">Quitar</button>`}</div>`).join(''):'<p class="tiny">Nada cargado para este día.</p>';
 }
 $('#cal-grid').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;selDay=selDay===b.dataset.d?null:b.dataset.d;renderCal()};
 $('#ev-all').onclick=()=>{selDay=null;renderCal()};
