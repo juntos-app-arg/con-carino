@@ -205,6 +205,8 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
     <p class="tiny" style="margin-top:10px">Información general y orientativa. Cada embarazo es distinto: ante cualquier duda, consulten con su obstetra.</p>
   </div>
 
+  <div id="home-cook"></div>
+
   <div class="card">
     <div class="row"><span class="eyebrow">Próxima fecha</span><button class="link" data-go="calendario">Ver calendario</button></div>
     <div class="next" id="next-event" style="margin-top:10px"></div>
@@ -481,6 +483,78 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .code-row button{border:0;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 12px;font-weight:700;font-size:13px}
 .danger{border:1px solid var(--line);background:none;border-radius:14px;padding:11px;font-weight:700;color:var(--muted)}
 </style>
+<section class="view" id="v-recetas" aria-label="Recetas">
+  <div><span class="eyebrow">Comer rico y sano</span><h2 style="font-size:26px">Recetas</h2></div>
+  <div class="seg" id="rc-tabs" role="tablist" aria-label="Secciones de recetas"><button type="button" data-t="plan" aria-pressed="true">Plan</button><button type="button" data-t="compras" aria-pressed="false">Compras</button><button type="button" data-t="banco" aria-pressed="false">Recetas</button></div>
+  <div class="rc-weeknav" id="rc-weeknav"><button type="button" class="icon-btn" data-wkn="-1" aria-label="Semana anterior"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button><div class="rc-wk"><b id="rc-wk-t">Esta semana</b><span id="rc-wk-d"></span></div><button type="button" class="rc-today" id="rc-today" data-wkn="0">Hoy</button><button type="button" class="icon-btn" data-wkn="1" aria-label="Semana siguiente"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button></div>
+  <div id="rc-plan" class="rc-pane"></div>
+  <div id="rc-shop" class="rc-pane"></div>
+  <div id="rc-bank" class="rc-pane">
+    <input type="search" id="rc-q" class="rc-q" placeholder="Buscar por receta o ingrediente" aria-label="Buscar una receta" autocomplete="off">
+    <div class="rc-filters" id="rc-filters"><button type="button" data-f="all" aria-pressed="true">Todas</button><button type="button" data-f="fav" aria-pressed="false">Favoritas</button><button type="button" data-f="pollo" aria-pressed="false">Pollo</button><button type="button" data-f="carne" aria-pressed="false">Carne</button><button type="button" data-f="pescado" aria-pressed="false">Pescado</button><button type="button" data-f="legumbre" aria-pressed="false">Legumbres</button><button type="button" data-f="huevo" aria-pressed="false">Huevo</button><button type="button" data-f="tarta" aria-pressed="false">Tartas</button><button type="button" data-f="pasta" aria-pressed="false">Pastas</button><button type="button" data-f="arroz" aria-pressed="false">Arroz</button></div>
+    <div id="rc-list" class="rc-pane"></div>
+  </div>
+  <p class="tiny" style="margin:0">Pensado para el embarazo: todo bien cocido, pescados de bajo mercurio, lácteos pasteurizados, sin picante. No incluye zapallito, berenjena ni mondongo. No reemplaza la guía de su obstetra o nutricionista.</p>
+</section>
+
+<style>
+.rc-off{display:none!important}
+.rc-pane{display:flex;flex-direction:column;gap:12px}
+.rc-weeknav{display:flex;align-items:center;gap:8px}
+.rc-wk{flex:1;display:flex;flex-direction:column;align-items:center;line-height:1.2}
+.rc-wk b{font-family:var(--display);font-size:17px}.rc-wk span{font-size:12px;color:var(--muted)}
+.rc-today{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-weight:700;font-size:12px}
+.rc-weeknav .icon-btn{flex:0 0 auto}
+.rc-sum h3{font-size:18px}
+.rc-nut{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.rc-nut span{font-size:12px;background:var(--lilac-soft);border-radius:999px;padding:4px 10px;color:var(--muted)}.rc-nut b{color:var(--ink)}
+.rc-acts{display:flex;gap:8px;margin-top:10px}
+.rc-day{padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.rc-day.today{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),var(--shadow)}
+.rc-dh{display:flex;align-items:center;gap:8px;padding-bottom:6px}
+.rc-dh b{font-family:var(--display);font-size:18px}.rc-dh span{font-size:13px;color:var(--muted)}
+.rc-dh em{font-style:normal;font-size:11px;font-weight:800;color:var(--accent);background:var(--accent-soft);padding:2px 8px;border-radius:999px}
+.rc-mv{margin-left:auto;display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:none;border-radius:999px;padding:5px 10px 5px 8px;font-size:12px;font-weight:700;color:var(--muted)}
+.rc-mv .ico{width:16px;height:16px}
+.rc-meal{display:grid;grid-template-columns:auto 62px 1fr;align-items:start;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.rc-meal input{accent-color:var(--sage);width:20px;height:20px;margin-top:1px}
+.rc-k{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding-top:3px}
+.rc-n{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rc-n button{border:0;background:none;padding:0;text-align:left;font-weight:700;font-size:15px;line-height:1.25;color:var(--ink)}
+.rc-n small{font-size:12px;color:var(--muted)}
+.rc-meal.done .rc-n button{text-decoration:line-through;color:var(--muted)}
+.rc-reset{border:0;background:none;font-weight:700;font-size:13px;color:var(--accent);padding:6px;align-self:center}
+.rc-sec h3{font-size:16px;margin-bottom:2px}
+.rc-sec .chk span{flex:1;min-width:0}
+.rc-q{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:11px 14px;width:100%}
+.rc-filters{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.rc-filters::-webkit-scrollbar{display:none}
+.rc-filters button{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700;color:var(--muted)}
+.rc-filters button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.rc-card{display:flex;align-items:center;gap:8px;padding:14px 12px 14px 16px}
+.rc-open{flex:1;min-width:0;border:0;background:none;padding:0;text-align:left;display:flex;flex-direction:column;gap:4px;color:var(--ink)}
+.rc-open b{font-family:var(--display);font-size:16px;line-height:1.25}.rc-open>span{font-size:12.5px;color:var(--muted)}
+.rc-tags{display:flex;flex-wrap:wrap;gap:5px}
+.rc-tags i{font-style:normal;font-size:11px;font-weight:700;background:var(--sage-soft);color:var(--ink);border-radius:999px;padding:2px 9px}
+.rc-fav{flex:0 0 auto;border:0;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:0;padding:6px}
+.rc-fav .ico{width:26px;height:26px}.rc-fav .ico .fl{fill:transparent}
+.rc-fav.on{color:var(--accent)}.rc-fav.on .ico .fl{fill:var(--accent-soft)}
+.rc-fav small{font-size:10px;font-weight:700}
+.rc-h{font-size:15px;margin:0 0 6px}
+.rc-ing{list-style:none;margin:0;padding:0}
+.rc-ing li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.rc-ing li:last-child{border-bottom:0}.rc-ing em{font-style:normal;color:var(--muted);white-space:nowrap}
+.rc-steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.45}
+.rc-tip{margin:0;background:var(--sage-soft);border-radius:16px;padding:12px 14px;font-size:13.5px;line-height:1.45}
+.rc-opts{display:flex;flex-direction:column;gap:8px}
+.rc-opts button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:10px 14px;text-align:left;color:var(--ink)}
+.rc-opts button b{font-size:14px}.rc-opts button span{font-size:12.5px;color:var(--muted)}
+.rc-opts button[aria-current="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.rc-home{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:22px;padding:16px 18px;box-shadow:var(--shadow);color:var(--ink)}
+.rc-home .rc-hk{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.rc-home b{font-family:var(--display);font-size:18px;line-height:1.25}.rc-home small{font-size:12.5px;color:var(--muted)}
+</style>
+
 <section class="view" id="v-ajustes" aria-label="Ajustes">
   <div><span class="eyebrow">Nuestro espacio</span><h2 style="font-size:26px">Ajustes</h2></div>
 
@@ -534,13 +608,14 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 
 <style>
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;padding:0 12px calc(10px + env(safe-area-inset-bottom));pointer-events:none}
-.tabs nav{pointer-events:auto;width:100%;max-width:436px;display:grid;grid-template-columns:repeat(5,1fr);background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:26px;padding:6px;box-shadow:var(--shadow)}
-.tabs button{border:0;background:none;border-radius:20px;padding:7px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;color:var(--muted);transition:background .25s,color .25s}
+.tabs nav{pointer-events:auto;width:100%;max-width:436px;display:grid;grid-template-columns:repeat(6,1fr);background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:26px;padding:6px;box-shadow:var(--shadow)}
+.tabs button{border:0;background:none;border-radius:20px;padding:7px 0 6px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;letter-spacing:-.01em;min-width:0;font-weight:700;color:var(--muted);transition:background .25s,color .25s}
 .tabs .ico{width:24px;height:24px;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
 .tabs .ico .fl{fill:transparent}
 .tabs button[aria-current="page"]{color:var(--accent)}
 .tabs button[aria-current="page"] .ico{transform:translateY(-1px) scale(1.08)}
 .tabs button[aria-current="page"] .ico .fl{fill:var(--accent-soft)}
+@media (max-width:380px){.tabs button{font-size:9px}.tabs nav{padding:6px 2px}}
 </style>
 <div class="tabs">
 <nav aria-label="Secciones">
@@ -548,6 +623,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
   <button data-go="momentos"><svg class="ico" viewBox="0 0 24 24"><rect class="fl" x="3.5" y="6" width="17" height="14" rx="4"/><path d="M7 3.5h10"/><rect x="3.5" y="6" width="17" height="14" rx="4"/><circle cx="9" cy="11" r="1.8"/><path d="m20.5 16-4.5-4-7.5 8"/></svg>Momentos</button>
   <button data-go="calendario"><svg class="ico" viewBox="0 0 24 24"><rect class="fl" x="3.5" y="5" width="17" height="15.5" rx="4"/><rect x="3.5" y="5" width="17" height="15.5" rx="4"/><path d="M3.5 9.5h17M8 3v3.5M16 3v3.5"/><circle cx="12" cy="14.5" r="1.6"/></svg>Calendario</button>
   <button data-go="guia"><svg class="ico" viewBox="0 0 24 24"><path class="fl" d="M12 6.5C10 5 7 4.5 3.5 5v13.5c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5C10 5 7 4.5 3.5 5v13.5c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5V20"/></svg>Guía</button>
+  <button data-go="recetas"><svg class="ico" viewBox="0 0 24 24"><path class="fl" d="M3.5 11.5h17a8.5 8.5 0 0 1-17 0z"/><path d="M3.5 11.5h17a8.5 8.5 0 0 1-17 0zM8 8c0-1 1-1.3 1-2.4M12 8c0-1 1-1.3 1-2.4M16 8c0-1 1-1.3 1-2.4"/></svg>Recetas</button>
   <button data-go="listas"><svg class="ico" viewBox="0 0 24 24"><rect class="fl" x="4" y="4" width="16" height="17" rx="4"/><rect x="4" y="4" width="16" height="17" rx="4"/><path d="M8 9.5l1.2 1.2L11.5 8.5M8 15l1.2 1.2 2.3-2.2M14 10h2.5M14 15.5h2.5"/></svg>Listas</button>
 </nav>
 </div>
@@ -593,6 +669,13 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
     <p class="err" id="m-err"></p>
     <div class="sheet-actions"><button type="button" class="btn-ghost" data-close>Cancelar</button><button class="btn-main">Guardar momento</button></div>
   </form>
+</div>
+
+<div class="sheet-wrap" id="sh-recipe" role="dialog" aria-modal="true" aria-labelledby="rcp-t">
+  <div class="sheet" id="rcp-body"></div>
+</div>
+<div class="sheet-wrap" id="sh-move" role="dialog" aria-modal="true" aria-labelledby="mv-t">
+  <div class="sheet" id="mv-body"></div>
 </div>
 
 <div class="sheet-wrap" id="sh-event" role="dialog" aria-modal="true" aria-labelledby="she-t">
@@ -937,7 +1020,7 @@ let LOOK=store.get('look',{palette:'lila',mode:'auto'});
 let ME=store.get('me','a');
 let queue=store.get('queue',[]);
 let channel=null;
-const S={moments:[],events:[],bag:[],names:[],lists:[]};
+const S={moments:[],events:[],bag:[],names:[],lists:[],meal:{orders:{},done:{},buy:{},fav:{}}};
 const save=()=>{};
 const ikey=(k,i)=>k+':'+i;
 const uid=()=>((self.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,'').slice(0,16);
@@ -956,6 +1039,13 @@ function derive(){
   S.bag=of('bag').sort((a,b)=>(a.data.o||0)-(b.data.o||0)).map(x=>({...x.data,id:x.id}));
   const litems=of('litem');
   S.lists=of('list').sort((a,b)=>(a.data.o||0)-(b.data.o||0)).map(x=>({...x.data,id:x.id,items:litems.filter(i=>i.data.l===x.id).sort((a,b)=>(a.data.o||0)-(b.data.o||0)).map(i=>({...i.data,id:i.id}))}));
+  const M={orders:{},done:{},buy:{},fav:{}};
+  of('meal').forEach(x=>{const p=x.id.split('~'),d=x.data||{};
+    if(p[0]==='o'){if(Array.isArray(d.o))M.orders[p[1]]=d.o}
+    else if(p[0]==='d'){if(d.on)M.done[p[1]+'~'+p[2]+'~'+p[3]]=d.by||1}
+    else if(p[0]==='b'){if(d.on)M.buy[p[1]+'~'+p[2]]=d.by||1}
+    else if(p[0]==='f'){if(d.on)(M.fav[p[1]]=M.fav[p[1]]||{})[p[2]]=1}});
+  S.meal=M;
   S.names=of('name').sort((a,b)=>(a.data.at||'').localeCompare(b.data.at||'')).map(x=>({id:x.id,n:x.data.n,a:on(votes,x.id+'~a'),b:on(votes,x.id+'~b')}));
 }
 const saveLocal=()=>store.set('space',SP);
@@ -1479,7 +1569,7 @@ $('#topics').addEventListener('input',e=>{if(e.target.id==='fd-q'){fdQ=e.target.
 renderTopics();
 
 /* ---------- Navegación ---------- */
-const VIEWS=['inicio','momentos','calendario','guia','listas','ajustes'];
+const VIEWS=['inicio','momentos','calendario','guia','recetas','listas','ajustes'];
 function go(v){$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));$$('.tabs button,.gear').forEach(b=>b.dataset.go===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(v==='ajustes')renderSettings();window.scrollTo({top:0});if(location.hash!=='#'+v)history.replaceState(null,'','#'+v)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS.includes(h))go(h)});
@@ -1562,7 +1652,290 @@ function confetti(){if(window.matchMedia&&matchMedia('(prefers-reduced-motion: r
 
 let toastT;function toast(t){$('#toast-t').textContent=t;const el=$('#toast');el.classList.remove('on');void el.offsetWidth;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2000)}
 function revealCards(){document.body.classList.remove('loading');document.body.classList.add('reveal');$$('.view.on .card').forEach((c,i)=>c.style.animationDelay=(i*90)+'ms');setTimeout(()=>{document.body.classList.remove('reveal');$$('.card').forEach(c=>c.style.animationDelay='')},1400)}
-function renderAll(){renderHome();renderMoments();renderCal();renderGuide();renderLists();renderMyLists();if($('#v-ajustes').classList.contains('on'))renderSettings()}
+
+/* ===== Recetas: banco de 28 (4 semanas sin repetir). Cada una rinde 4 porciones = cena de hoy + almuerzo de mañana para los dos.
+   Sin zapallito, berenjena, mondongo ni picante. Pensadas para embarazo: todo bien cocido, pescado de bajo mercurio, lácteos pasteurizados.
+   ing: [nombre, cantidad, unidad, sección]  secciones: v verdulería, c carnicería y pescadería, l lácteos y huevos, a almacén, d básicos de la despensa */
+const REC=[
+{id:'pollo-horno',n:'Pollo al horno con papas y zanahorias',t:60,k:'pollo',nu:['Proteína','Vitamina C'],
+ ing:[['Muslos y contramuslos de pollo',1000,'g','c'],['Papa',800,'g','v'],['Zanahoria',400,'g','v'],['Cebolla',2,'u','v'],['Limón',1,'u','v'],['Ajo',3,'dientes','v'],['Aceite de oliva',3,'cda','d'],['Sal',1,'cdita','d'],['Pimentón dulce',1,'cdita','d'],['Orégano',1,'cdita','d']],
+ p:['Precalentá el horno a 200 °C. Cortá las papas, las zanahorias y las cebollas en trozos grandes.','Mezclalo todo en una asadera con el aceite, el ajo picado, el jugo de limón, la sal, el pimentón y el orégano. Acomodá el pollo arriba.','Horneá 50 a 55 minutos, dando vuelta las presas a mitad de cocción. Tiene que quedar bien cocido: sin partes rosadas y con jugos claros.'],
+ tip:'Para el almuerzo de mañana, recalentalo hasta que humee bien o servilo frío en ensalada.'},
+{id:'lentejas-guiso',n:'Lentejas guisadas con verduras',t:50,k:'legumbre',nu:['Hierro','Fibra','Folato'],
+ ing:[['Lentejas secas',400,'g','a'],['Carne para guiso (peceto o paleta)',300,'g','c'],['Papa',400,'g','v'],['Zanahoria',300,'g','v'],['Cebolla',2,'u','v'],['Morrón rojo',1,'u','v'],['Tomate triturado',400,'g','a'],['Arroz',100,'g','a'],['Aceite de oliva',2,'cda','d'],['Laurel',2,'hojas','d'],['Pimentón dulce',1,'cdita','d'],['Sal',1,'cdita','d']],
+ p:['Remojá las lentejas 30 minutos (si son de cocción rápida, salteá este paso) y escurrilas.','Sofreí la cebolla, el morrón y la carne en cubitos. Sumá la zanahoria, la papa, el tomate, las lentejas, el laurel, el pimentón y agua hasta cubrir.','Cociná tapado a fuego bajo 30 a 35 minutos; en los últimos 15 sumá el arroz. Salá al final.'],
+ tip:'Un chorrito de limón al servir ayuda a absorber mejor el hierro de las lentejas.'},
+{id:'merluza-calabaza',n:'Merluza al horno con puré de calabaza y brócoli',t:40,k:'pescado',nu:['Proteína','Yodo','Fibra'],
+ ing:[['Filet de merluza',800,'g','c'],['Calabaza (zapallo anco)',800,'g','v'],['Papa',300,'g','v'],['Brócoli',500,'g','v'],['Limón',2,'u','v'],['Perejil',1,'atado','v'],['Leche',100,'ml','l'],['Aceite de oliva',2,'cda','d'],['Sal',1,'cdita','d']],
+ p:['Herví la calabaza y la papa en trozos hasta que estén blandas. Pisalas con la leche, una cucharada de aceite y sal.','Acomodá la merluza en una fuente con aceite, jugo de limón, perejil y sal. Horneala a 200 °C unos 15 minutos, hasta que esté opaca y se desarme con el tenedor.','Cociná el brócoli al vapor o hervido 6 a 8 minutos y servilo con el pescado y el puré.'],
+ tip:'La merluza es un pescado de bajo mercurio: buena opción para comer seguido durante el embarazo.'},
+{id:'tarta-espinaca',n:'Tarta de espinaca y ricota',t:55,k:'tarta',nu:['Calcio','Folato','Hierro'],
+ ing:[['Tapas de tarta (masa)',2,'u','a'],['Espinaca',600,'g','v'],['Ricota',400,'g','l'],['Huevos',3,'u','l'],['Cebolla',1,'u','v'],['Queso rallado',80,'g','l'],['Aceite de oliva',1,'cda','d'],['Nuez moscada',1,'pizca','d'],['Sal',1,'cdita','d']],
+ p:['Lavá bien la espinaca y cocinala unos minutos con la cebolla picada y el aceite. Escurrila y picala.','Mezclala con la ricota, los huevos, la mitad del queso rallado, sal y nuez moscada.','Forrá una tartera con una tapa, volcá el relleno, tapá con la otra y espolvoreá con el resto del queso. Horneá a 190 °C unos 35 a 40 minutos.'],
+ tip:'Elegí ricota pasteurizada. Los huevos quedan bien cocidos con el horneado completo.'},
+{id:'estofado-carne',n:'Estofado de carne con papas y arroz',t:80,k:'carne',nu:['Hierro','Proteína'],
+ ing:[['Roast beef o paleta en cubos',800,'g','c'],['Papa',500,'g','v'],['Zanahoria',300,'g','v'],['Cebolla',2,'u','v'],['Morrón rojo',1,'u','v'],['Ajo',2,'dientes','v'],['Tomate triturado',400,'g','a'],['Arroz',300,'g','a'],['Aceite de oliva',2,'cda','d'],['Laurel',2,'hojas','d'],['Pimentón dulce',1,'cdita','d'],['Sal',1,'cdita','d']],
+ p:['Dorá la carne en cubos con el aceite en una olla. Sacala y sofreí en la misma olla la cebolla, el morrón y el ajo.','Volvé a poner la carne, sumá el tomate, el laurel, el pimentón y agua hasta cubrir. Cociná tapado a fuego bajo 50 minutos.','Agregá las papas y las zanahorias y cociná 20 minutos más. Herví el arroz aparte y servilo al lado.'],
+ tip:'La carne roja es la mejor fuente de hierro: la cocción completa es clave.'},
+{id:'fideos-albondigas',n:'Fideos con albóndigas de pollo y salsa de tomate',t:45,k:'pasta',nu:['Proteína','Vitamina C'],
+ ing:[['Carne picada de pollo',600,'g','c'],['Fideos (tirabuzones o spaghetti)',400,'g','a'],['Tomate',1000,'g','v'],['Cebolla',1,'u','v'],['Ajo',2,'dientes','v'],['Albahaca',1,'atado','v'],['Huevos',1,'u','l'],['Pan rallado',60,'g','d'],['Queso rallado',40,'g','l'],['Aceite de oliva',2,'cda','d'],['Sal',1,'cdita','d']],
+ p:['Mezclá el pollo picado con el huevo, el pan rallado, el queso, un ajo picado y sal. Armá bolitas.','Hacé la salsa: sofreí la cebolla y el otro ajo, sumá los tomates picados y cociná 20 minutos. Agregá las albóndigas y cociná 15 minutos más, hasta que estén bien cocidas por dentro.','Herví los fideos, mezclalos con la salsa y terminá con albahaca fresca.'],
+ tip:'La salsa de tomate casera lleva más vitamina C que la de sobre y nada de picante.'},
+{id:'tortilla-papa',n:'Tortilla de papa y cebolla con ensalada',t:40,k:'huevo',nu:['Proteína','Colina'],
+ ing:[['Papa',800,'g','v'],['Cebolla',2,'u','v'],['Huevos',6,'u','l'],['Lechuga',1,'u','v'],['Tomate',400,'g','v'],['Aceite de oliva',4,'cda','d'],['Sal',1,'cdita','d']],
+ p:['Cortá la papa y la cebolla en láminas finas y cocinalas a fuego medio-bajo con el aceite hasta que estén tiernas.','Batí los huevos con sal, mezclalos con la papa y la cebolla y volcá todo a una sartén caliente.','Cociná tapado a fuego bajo, dala vuelta y dejala hasta que cuaje por completo, sin parte líquida. Servila con ensalada de lechuga y tomate.'],
+ tip:'Los huevos tienen que cuajar del todo: nada de centro jugoso mientras dura el embarazo.'},
+
+{id:'arroz-pollo',n:'Arroz con pollo y arvejas',t:45,k:'pollo',nu:['Proteína','Folato'],
+ ing:[['Pechuga de pollo',700,'g','c'],['Arroz',350,'g','a'],['Arvejas',300,'g','a'],['Zanahoria',200,'g','v'],['Cebolla',1,'u','v'],['Morrón rojo',1,'u','v'],['Ajo',2,'dientes','v'],['Caldo de verduras (cubito suave)',1,'u','d'],['Aceite de oliva',2,'cda','d'],['Pimentón dulce',1,'cdita','d'],['Sal',1,'cdita','d']],
+ p:['Cortá el pollo en cubos y dorá en una olla con el aceite. Sumá la cebolla, el morrón, el ajo y la zanahoria picados.','Agregá el arroz, el pimentón y el caldo disuelto en agua caliente (el doble de volumen que el arroz).','Cociná tapado 15 minutos, sumá las arvejas y dejá 5 minutos más hasta que el arroz esté a punto y el pollo bien cocido.'],
+ tip:'Las arvejas aportan folato; si son congeladas, no hace falta descongelarlas.'},
+{id:'garbanzos-espinaca',n:'Garbanzos con espinaca y huevo',t:30,k:'legumbre',nu:['Hierro','Folato','Fibra','Proteína'],
+ ing:[['Garbanzos cocidos',600,'g','a'],['Espinaca',500,'g','v'],['Huevos',4,'u','l'],['Cebolla',1,'u','v'],['Ajo',2,'dientes','v'],['Tomate triturado',400,'g','a'],['Aceite de oliva',2,'cda','d'],['Comino',1,'cdita','d'],['Pimentón dulce',1,'cdita','d'],['Sal',1,'cdita','d']],
+ p:['Sofreí la cebolla y el ajo. Sumá el tomate, el comino, el pimentón y los garbanzos escurridos y cociná 10 minutos.','Agregá la espinaca lavada y cociná hasta que se ablande por completo.','Hacé cuatro huecos, poné un huevo en cada uno, tapá y cociná hasta que clara y yema estén firmes.'],
+ tip:'Plato rico en hierro y folato, dos nutrientes clave del embarazo.'},
+{id:'salmon-arroz',n:'Salmón al horno con arroz y brócoli',t:35,k:'pescado',nu:['Omega-3','Proteína'],
+ ing:[['Filet de salmón',700,'g','c'],['Arroz',300,'g','a'],['Brócoli',600,'g','v'],['Limón',2,'u','v'],['Ajo',1,'dientes','v'],['Perejil',1,'atado','v'],['Aceite de oliva',2,'cda','d'],['Sal',1,'cdita','d']],
+ p:['Condimentá el salmón con limón, ajo picado, perejil, aceite y sal.','Horneá a 200 °C 15 a 18 minutos, hasta que esté opaco y se desarme con el tenedor, sin partes crudas.','Herví el arroz y cociná el brócoli al vapor. Serví todo junto con gajos de limón.'],
+ tip:'El salmón aporta omega-3 para el cerebro del bebé. Va siempre bien cocido, nunca crudo ni ahumado.'},
+{id:'pastel-papa',n:'Pastel de papa',t:70,k:'carne',nu:['Hierro','Proteína'],
+ ing:[['Carne picada',700,'g','c'],['Papa',1000,'g','v'],['Cebolla',2,'u','v'],['Morrón rojo',1,'u','v'],['Huevos',2,'u','l'],['Leche',150,'ml','l'],['Queso rallado',60,'g','l'],['Aceite de oliva',2,'cda','d'],['Comino',1,'cdita','d'],['Pimentón dulce',1,'cdita','d'],['Sal',1,'cdita','d']],
+ p:['Herví las papas y pisalas con la leche y sal. Herví los huevos 10 minutos y picalos.','Sofreí la cebolla y el morrón, sumá la carne picada con comino, pimentón y sal y cociná hasta que no quede nada rosado.','Armá en una fuente una capa de carne con el huevo duro, cubrí con el puré y el queso y gratiná 15 minutos.'],
+ tip:'Con una ensalada de hojas verdes al lado, la comida queda completa.'},
+{id:'wok-pollo',n:'Wok de pollo y verduras con arroz',t:35,k:'pollo',nu:['Proteína','Fibra','Vitamina C'],
+ ing:[['Pechuga de pollo',600,'g','c'],['Arroz',300,'g','a'],['Zanahoria',300,'g','v'],['Brócoli',300,'g','v'],['Morrón rojo',1,'u','v'],['Cebolla de verdeo',1,'atado','v'],['Ajo',2,'dientes','v'],['Salsa de soja',3,'cda','d'],['Aceite de oliva',2,'cda','d']],
+ p:['Herví el arroz. Cortá el pollo en tiras finas y las verduras en bastones o ramitos.','Salteá el pollo con el aceite y el ajo a fuego fuerte hasta que esté bien cocido por dentro. Retiralo.','Salteá las verduras unos 6 minutos, volvé a poner el pollo, sumá la soja y mezclá. Serví sobre el arroz.'],
+ tip:'La salsa de soja ya es salada: no hace falta agregar sal.'},
+{id:'canelones-acelga',n:'Canelones de acelga y ricota',t:60,k:'pasta',nu:['Calcio','Folato'],
+ ing:[['Tapas de canelones',12,'u','a'],['Acelga',600,'g','v'],['Ricota',400,'g','l'],['Muzzarella',200,'g','l'],['Huevos',1,'u','l'],['Cebolla',1,'u','v'],['Tomate triturado',700,'g','a'],['Aceite de oliva',1,'cda','d'],['Nuez moscada',1,'pizca','d'],['Sal',1,'cdita','d']],
+ p:['Cociná la acelga picada con la cebolla, escurrila bien y mezclala con la ricota, el huevo, nuez moscada y sal.','Rellená las tapas de canelones y acomodalas en una fuente con una base de salsa de tomate.','Cubrí con más salsa y la muzzarella y horneá a 200 °C 25 minutos, hasta que gratinen.'],
+ tip:'La ricota y la muzzarella aportan calcio: elegí siempre quesos pasteurizados.'},
+{id:'gramajo-liviano',n:'Revuelto gramajo liviano con ensalada',t:35,k:'huevo',nu:['Proteína','Colina'],
+ ing:[['Papa',700,'g','v'],['Huevos',6,'u','l'],['Jamón cocido',150,'g','l'],['Cebolla',1,'u','v'],['Arvejas',150,'g','a'],['Lechuga',1,'u','v'],['Tomate',300,'g','v'],['Aceite de oliva',3,'cda','d'],['Sal',1,'cdita','d']],
+ p:['Cortá las papas en bastones finos y hornealas con un poco de aceite hasta que doren (25 minutos a 220 °C).','En una sartén, rehogá la cebolla, sumá el jamón en tiras y las arvejas. Agregá las papas.','Volcá los huevos batidos y revolvé hasta que estén completamente cuajados. Servilo con ensalada de lechuga y tomate.'],
+ tip:'El jamón cocido es seguro; evitá los fiambres crudos como jamón crudo o salame.'},
+
+{id:'milanesas-horno',n:'Milanesas de pollo al horno con batatas',t:50,k:'pollo',nu:['Proteína','Fibra'],
+ ing:[['Pechuga de pollo',800,'g','c'],['Huevos',2,'u','l'],['Pan rallado',200,'g','d'],['Batata',800,'g','v'],['Lechuga',1,'u','v'],['Tomate',400,'g','v'],['Limón',1,'u','v'],['Aceite de oliva',3,'cda','d'],['Sal',1,'cdita','d'],['Orégano',1,'cdita','d']],
+ p:['Cortá la pechuga en 8 filetes finos, pasalos por huevo batido con sal y por pan rallado con orégano.','Acomodá las milanesas en una placa con aceite y horneá a 200 °C, 15 minutos de cada lado, hasta que estén doradas y bien cocidas.','Cortá las batatas en gajos, condimentalas con aceite y hornealas 35 minutos. Serví con ensalada de lechuga y tomate.'],
+ tip:'Al horno quedan mucho más livianas que fritas y también salen riquísimas frías al día siguiente.'},
+{id:'hamburguesas-lentejas',n:'Hamburguesas de lentejas con ensalada',t:40,k:'legumbre',nu:['Hierro','Fibra','Folato'],
+ ing:[['Lentejas cocidas',500,'g','a'],['Arroz',120,'g','a'],['Zanahoria',150,'g','v'],['Cebolla',1,'u','v'],['Huevos',1,'u','l'],['Pan rallado',80,'g','d'],['Lechuga',1,'u','v'],['Tomate',400,'g','v'],['Limón',1,'u','v'],['Aceite de oliva',3,'cda','d'],['Comino',1,'cdita','d'],['Sal',1,'cdita','d']],
+ p:['Herví el arroz. Procesá o pisá las lentejas con la zanahoria rallada y la cebolla rehogada.','Mezclá con el arroz, el huevo, el pan rallado, el comino y sal hasta lograr una masa que se pueda moldear.','Armá 8 hamburguesas y cocinalas en horno a 200 °C 10 minutos por lado. Servilas con ensalada de lechuga, tomate y limón.'],
+ tip:'El limón de la ensalada ayuda a absorber el hierro de las lentejas.'},
+{id:'pescado-tomate',n:'Pescado al horno con tomate, papas y cebolla',t:50,k:'pescado',nu:['Proteína','Yodo'],
+ ing:[['Filet de merluza',800,'g','c'],['Papa',900,'g','v'],['Tomate',600,'g','v'],['Cebolla',1,'u','v'],['Limón',1,'u','v'],['Perejil',1,'atado','v'],['Aceite de oliva',3,'cda','d'],['Orégano',1,'cdita','d'],['Sal',1,'cdita','d']],
+ p:['Cortá las papas en rodajas finas y la cebolla en aros; hornealas con aceite y sal 20 minutos a 200 °C.','Poné encima el pescado, los tomates en rodajas, el perejil, el orégano y el jugo de limón.','Horneá 15 a 20 minutos más, hasta que el pescado esté opaco y se desarme con el tenedor.'],
+ tip:'Una fuente única: menos para lavar y todo se cocina junto.'},
+{id:'risotto-hongos',n:'Risotto de hongos y arvejas',t:40,k:'arroz',nu:['Fibra','Folato'],
+ ing:[['Arroz para risotto (arborio)',350,'g','a'],['Champiñones',400,'g','v'],['Arvejas',200,'g','a'],['Cebolla',1,'u','v'],['Ajo',1,'dientes','v'],['Caldo de verduras',1200,'ml','a'],['Queso rallado',80,'g','l'],['Manteca',30,'g','l'],['Aceite de oliva',1,'cda','d'],['Sal',1,'cdita','d']],
+ p:['Salteá los champiñones laminados con el ajo hasta que suelten el agua y se doren. Reservalos.','En la misma olla, rehogá la cebolla, sumá el arroz y cociná un minuto. Agregá el caldo caliente de a cucharones, revolviendo, unos 18 minutos.','Sumá las arvejas, los hongos, la manteca y el queso. Dejá reposar 2 minutos antes de servir.'],
+ tip:'Los hongos tienen que estar bien cocidos. Si el caldo es de cubito, que sea suave y sin picante.'},
+{id:'albondigas-pure',n:'Albóndigas de carne en salsa con puré',t:55,k:'carne',nu:['Hierro','Proteína'],
+ ing:[['Carne picada',600,'g','c'],['Papa',1000,'g','v'],['Tomate triturado',700,'g','a'],['Cebolla',1,'u','v'],['Ajo',2,'dientes','v'],['Perejil',1,'atado','v'],['Huevos',1,'u','l'],['Pan rallado',60,'g','d'],['Leche',150,'ml','l'],['Manteca',20,'g','l'],['Aceite de oliva',2,'cda','d'],['Sal',1,'cdita','d']],
+ p:['Mezclá la carne con el huevo, el pan rallado, un ajo y el perejil picados y sal. Armá bolitas.','Sofreí la cebolla y el otro ajo, sumá el tomate triturado y las albóndigas y cociná tapado 25 minutos, hasta que no quede nada rosado.','Herví las papas y hacé un puré con la leche, la manteca y sal. Servilo con las albóndigas y la salsa.'],
+ tip:'Para sumar verduras, servilas con una ensalada de zanahoria rallada.'},
+{id:'sopa-calabaza-pollo',n:'Sopa crema de calabaza con pollo y tostadas',t:45,k:'pollo',nu:['Fibra','Proteína','Vitamina A'],
+ ing:[['Calabaza (zapallo anco)',1000,'g','v'],['Zanahoria',300,'g','v'],['Papa',300,'g','v'],['Cebolla',1,'u','v'],['Pechuga de pollo',400,'g','c'],['Queso cremoso',200,'g','l'],['Pan integral en rodajas',8,'u','a'],['Aceite de oliva',2,'cda','d'],['Sal',1,'cdita','d'],['Nuez moscada',1,'pizca','d']],
+ p:['Herví el pollo en agua con sal 20 minutos hasta que esté bien cocido. Sacalo y desmenuzalo; guardá el caldo.','En ese caldo, cociná la calabaza, la zanahoria, la papa y la cebolla hasta que estén tiernas. Procesá hasta lograr una crema.','Serví la sopa con el pollo desmenuzado y tostadas de pan integral con queso cremoso derretido.'],
+ tip:'La calabaza y la zanahoria aportan vitamina A natural, sin riesgo de exceso.'},
+{id:'pizza-verduras',n:'Pizza casera de verduras',t:60,k:'tarta',nu:['Calcio'],
+ ing:[['Harina 000',500,'g','a'],['Levadura seca',1,'sobre','a'],['Tomate triturado',400,'g','a'],['Muzzarella',400,'g','l'],['Champiñones',200,'g','v'],['Morrón rojo',1,'u','v'],['Cebolla',1,'u','v'],['Aceite de oliva',4,'cda','d'],['Orégano',1,'cdita','d'],['Sal',1,'cdita','d']],
+ p:['Mezclá la harina con la levadura, sal, 2 cdas de aceite y unos 300 ml de agua tibia. Amasá y dejá levar 30 minutos.','Estirá en dos placas, cubrí con salsa de tomate y precocinala 8 minutos a 220 °C.','Sumá la muzzarella y las verduras cortadas finas y horneá 10 minutos más, hasta que gratine. Terminá con orégano.'],
+ tip:'Las verduras van cocidas sobre la pizza: no agregues fiambres crudos ni quesos azules.'},
+
+{id:'pollo-limon-pure',n:'Pollo al limón con puré y chauchas',t:55,k:'pollo',nu:['Proteína','Vitamina C','Fibra'],
+ ing:[['Muslos y contramuslos de pollo',1000,'g','c'],['Limón',3,'u','v'],['Papa',1000,'g','v'],['Chauchas',400,'g','v'],['Leche',150,'ml','l'],['Manteca',20,'g','l'],['Ajo',2,'dientes','v'],['Aceite de oliva',2,'cda','d'],['Sal',1,'cdita','d'],['Orégano',1,'cdita','d']],
+ p:['Marinás el pollo con el jugo de 2 limones, el ajo, el aceite, orégano y sal. Horneá a 200 °C 45 minutos, hasta que esté bien cocido.','Herví las papas y hacé un puré con la leche, la manteca y sal.','Herví las chauchas 8 minutos y serví todo junto con gajos del limón restante.'],
+ tip:'Las chauchas aportan folato y fibra y ayudan con la digestión.'},
+{id:'fideos-lentejas',n:'Fideos con salsa de lentejas',t:40,k:'pasta',nu:['Hierro','Fibra','Folato'],
+ ing:[['Fideos',400,'g','a'],['Lentejas cocidas',400,'g','a'],['Zanahoria',200,'g','v'],['Cebolla',1,'u','v'],['Ajo',2,'dientes','v'],['Tomate triturado',500,'g','a'],['Queso rallado',60,'g','l'],['Aceite de oliva',2,'cda','d'],['Orégano',1,'cdita','d'],['Sal',1,'cdita','d']],
+ p:['Sofreí la cebolla, el ajo y la zanahoria rallada. Sumá el tomate y cociná 10 minutos.','Agregá las lentejas cocidas, el orégano y sal y cociná 10 minutos más; si queda espesa, sumá un poco de agua.','Herví los fideos y mezclalos con la salsa. Terminá con queso rallado.'],
+ tip:'Una salsa tipo boloñesa vegetal: mucho hierro y nada de carne picada.'},
+{id:'salmon-papas',n:'Salmón con ensalada tibia de papas y arvejas',t:40,k:'pescado',nu:['Omega-3','Proteína','Folato'],
+ ing:[['Filet de salmón',700,'g','c'],['Papa',900,'g','v'],['Arvejas',250,'g','a'],['Rúcula',150,'g','v'],['Huevos',3,'u','l'],['Limón',2,'u','v'],['Aceite de oliva',3,'cda','d'],['Sal',1,'cdita','d']],
+ p:['Herví las papas en cubos, las arvejas y los huevos (10 minutos, bien duros).','Cociná el salmón en horno a 200 °C con limón, aceite y sal 15 a 18 minutos, hasta que se desarme sin partes crudas.','Mezclá las papas y las arvejas tibias con rúcula lavada, el huevo picado, aceite y limón. Serví con el salmón.'],
+ tip:'Ideal para comerlo dos veces: el salmón se puede desmenuzar frío en la ensalada.'},
+{id:'empanadas-horno',n:'Empanadas de carne al horno con ensalada',t:70,k:'carne',nu:['Hierro','Proteína'],
+ ing:[['Tapas de empanada',12,'u','a'],['Carne picada',600,'g','c'],['Cebolla',3,'u','v'],['Morrón rojo',1,'u','v'],['Huevos',2,'u','l'],['Lechuga',1,'u','v'],['Tomate',400,'g','v'],['Aceite de oliva',3,'cda','d'],['Comino',1,'cdita','d'],['Pimentón dulce',1,'cdita','d'],['Sal',1,'cdita','d']],
+ p:['Herví los huevos 10 minutos. Rehogá la cebolla y el morrón picados, sumá la carne, el comino, el pimentón y sal y cociná hasta que no quede rosada. Dejá enfriar y mezclá con el huevo picado.','Rellená las tapas, cerralas con el repulgue y pincelalas con aceite.','Horneá a 200 °C 20 minutos hasta que doren. Servilas con ensalada de lechuga y tomate.'],
+ tip:'Sin ají ni picante: el sabor lo da el comino y el pimentón dulce.'},
+{id:'cazuela-pollo-batata',n:'Cazuela de pollo con batata y choclo',t:55,k:'pollo',nu:['Fibra','Vitamina A','Proteína'],
+ ing:[['Pechuga de pollo',700,'g','c'],['Batata',700,'g','v'],['Choclo',3,'u','v'],['Cebolla',1,'u','v'],['Morrón rojo',1,'u','v'],['Ajo',2,'dientes','v'],['Tomate triturado',400,'g','a'],['Aceite de oliva',2,'cda','d'],['Pimentón dulce',1,'cdita','d'],['Sal',1,'cdita','d']],
+ p:['Cortá el pollo en cubos y doralo con el aceite. Sumá la cebolla, el morrón y el ajo y rehogá.','Agregá el tomate, el pimentón, la batata en cubos y los choclos en rodajas gruesas, con agua hasta casi cubrir.','Cociná tapado 30 minutos a fuego bajo, hasta que la batata esté tierna y el pollo bien cocido.'],
+ tip:'Una comida de olla única, perfecta para días de poco ganas de cocinar.'},
+{id:'noquis-tomate',n:'Ñoquis con salsa de tomate y espinaca',t:35,k:'pasta',nu:['Folato','Calcio'],
+ ing:[['Ñoquis de papa',1000,'g','a'],['Tomate triturado',600,'g','a'],['Espinaca',300,'g','v'],['Cebolla',1,'u','v'],['Ajo',1,'dientes','v'],['Albahaca',1,'atado','v'],['Queso rallado',60,'g','l'],['Aceite de oliva',2,'cda','d'],['Sal',1,'cdita','d']],
+ p:['Sofreí la cebolla y el ajo, sumá el tomate triturado y cociná 15 minutos.','Agregá la espinaca lavada y cociná hasta que se ablande por completo.','Herví los ñoquis hasta que floten, mezclalos con la salsa y terminá con albahaca y queso rallado.'],
+ tip:'Con ñoquis comprados hechos, se resuelve en media hora.'},
+{id:'frittata-verduras',n:'Frittata de verduras al horno',t:40,k:'huevo',nu:['Proteína','Colina','Folato'],
+ ing:[['Huevos',8,'u','l'],['Brócoli',300,'g','v'],['Zanahoria',200,'g','v'],['Cebolla',1,'u','v'],['Morrón rojo',1,'u','v'],['Queso cremoso',150,'g','l'],['Leche',100,'ml','l'],['Lechuga',1,'u','v'],['Tomate',300,'g','v'],['Aceite de oliva',2,'cda','d'],['Sal',1,'cdita','d']],
+ p:['Cociná al vapor el brócoli y la zanahoria rallada 5 minutos. Rehogá la cebolla y el morrón.','Batí los huevos con la leche y sal, mezclá con las verduras y el queso en cubitos y volcá en una fuente aceitada.','Horneá a 190 °C 25 a 30 minutos, hasta que esté firme y dorada por completo. Serví con ensalada.'],
+ tip:'Vale caliente o fría: es el plato más cómodo para llevar al trabajo.'}
+];
+
+/* ===== Recetas: plan semanal, compras y banco ===== */
+const RB=Object.fromEntries(REC.map(r=>[r.id,r]));
+const RC_D=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'],RC_M=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const RC_K={pollo:'Pollo',carne:'Carne',pescado:'Pescado',legumbre:'Legumbres',huevo:'Huevo',tarta:'Tartas y pizza',pasta:'Pastas',arroz:'Arroz'};
+const RC_SEC={v:'Verdulería',c:'Carnicería y pescadería',l:'Lácteos y huevos',a:'Almacén',d:'Básicos de la despensa'};
+const RC={tab:'plan',wk:null,scope:'w',f:'all',q:'',mv:null};
+const ICON_SWAP='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h13l-3-3M19 16H6l3 3"/></svg>';
+const ICON_RCHEART='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path class="fl" d="M12 20c-4.6-3-8-5.8-8-9.6A4.2 4.2 0 0 1 12 8a4.2 4.2 0 0 1 8 2.4c0 3.8-3.4 6.6-8 9.6z"/></svg>';
+const dAdd=(k,n)=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d+n)};
+const wkOf=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return iso(x)};
+const wkNum=k=>{const [y,m,d]=k.split('-').map(Number);return Math.round((Date.UTC(y,m-1,d)/DAY+3)/7)};
+const baseOrder=k=>{const b=((wkNum(k)%4)+4)%4;return REC.slice(b*7,b*7+7).map(r=>r.id)};
+const effOrder=k=>{const o=S.meal&&S.meal.orders[k];return Array.isArray(o)&&o.length===7&&o.every(i=>RB[i])?o:baseOrder(k)};
+const slug=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,34);
+const rcDate=(k,i)=>{const d=dAdd(k,i);return d.getDate()+' '+RC_M[d.getMonth()]};
+const wkLabel=k=>{const a=dAdd(k,0),b=dAdd(k,6);return a.getMonth()===b.getMonth()?a.getDate()+' al '+b.getDate()+' '+RC_M[b.getMonth()]:a.getDate()+' '+RC_M[a.getMonth()]+' al '+b.getDate()+' '+RC_M[b.getMonth()]};
+function fq(q,u){
+  const f=n=>n.toLocaleString('es-AR',{maximumFractionDigits:2});
+  if(u==='g'&&q>=1000)return f(q/1000)+' kg';
+  if(u==='ml'&&q>=1000)return f(q/1000)+' l';
+  return u==='u'?f(q)+' u.':f(q)+' '+u;
+}
+function shopList(k,sc){
+  const o=effOrder(k),r=sc==='a'?[0,3]:sc==='b'?[4,6]:[0,6],m={};
+  for(let i=r[0];i<=r[1];i++)RB[o[i]].ing.forEach(([n,q,u,s])=>{const key=s==='d'?n:n+'|'+u;const e=m[key]||(m[key]={n,u:s==='d'?'':u,q:0,s});if(s!=='d')e.q+=q});
+  const out={v:[],c:[],l:[],a:[],d:[]};Object.values(m).forEach(e=>out[e.s].push(e));
+  for(const s in out)out[s].sort((a,b)=>a.n.localeCompare(b.n,'es'));
+  return out;
+}
+const buyId=e=>slug(e.n+e.u);
+function renderRec(){
+  if(!$('#v-recetas'))return;
+  if(!RC.wk)RC.wk=wkOf(new Date());
+  $$('#rc-tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===RC.tab));
+  $('#rc-plan').classList.toggle('rc-off',RC.tab!=='plan');
+  $('#rc-shop').classList.toggle('rc-off',RC.tab!=='compras');
+  $('#rc-bank').classList.toggle('rc-off',RC.tab!=='banco');
+  $('#rc-weeknav').classList.toggle('rc-off',RC.tab==='banco');
+  const cur=wkOf(new Date()),diff=Math.round((wkNum(RC.wk)-wkNum(cur)));
+  $('#rc-wk-t').textContent=diff===0?'Esta semana':diff===-1?'Semana pasada':diff===1?'Próxima semana':'Semana del';
+  $('#rc-wk-d').textContent=wkLabel(RC.wk);
+  $('#rc-today').style.visibility=diff===0?'hidden':'visible';
+  if(RC.tab==='plan')renderRcPlan(RC.wk);else if(RC.tab==='compras')renderRcShop(RC.wk);else renderRcBank();
+  renderHomeCook();
+}
+function renderHomeCook(){
+  const el=$('#home-cook');if(!el)return;
+  const k=wkOf(new Date()),i=(new Date().getDay()+6)%7,o=effOrder(k),r=RB[o[i]],ok=!!S.meal.done['c~'+k+'~'+o[i]];
+  el.innerHTML=`<button type="button" class="rc-home" data-go="recetas"><span class="rc-hk">Cena de hoy</span><b>${esc(r.n)}</b><small>${ok?'Ya cenaron':r.t+' min · rinde para mañana al mediodía'}</small></button>`;
+}
+function renderRcPlan(k){
+  const o=effOrder(k),pk=wkOf(dAdd(k,-1)),po=effOrder(pk),M=S.meal,today=iso(todayD());
+  let done=0;const tags={};
+  const days=o.map((rid,i)=>{
+    const r=RB[rid],lr=i?o[i-1]:po[6],lw=i?k:pk,lrr=RB[lr];
+    const dc=!!M.done['c~'+k+'~'+rid],dl=!!M.done['l~'+lw+'~'+lr];
+    if(dc)done++;if(dl)done++;
+    r.nu.forEach(n=>tags[n]=(tags[n]||0)+1);
+    const isT=iso(dAdd(k,i))===today;
+    return `<article class="card rc-day${isT?' today':''}">
+      <div class="rc-dh"><b>${RC_D[i]}</b><span>${rcDate(k,i)}</span>${isT?'<em>Hoy</em>':''}<button type="button" class="rc-mv" data-mv="${i}" aria-label="Mover o cambiar la cena del ${RC_D[i].toLowerCase()}">${ICON_SWAP}<span>Mover</span></button></div>
+      <div class="rc-meal${dl?' done':''}"><input type="checkbox" id="rl${i}" data-done="l" data-wk="${lw}" data-r="${lr}" aria-label="Almuerzo hecho" ${dl?'checked':''}><label for="rl${i}" class="rc-k">Almuerzo</label><div class="rc-n"><button type="button" data-open="${lr}">${esc(lrr.n)}</button><small>Lo que sobró de la cena anterior</small></div></div>
+      <div class="rc-meal${dc?' done':''}"><input type="checkbox" id="rc${i}" data-done="c" data-wk="${k}" data-r="${rid}" aria-label="Cena hecha" ${dc?'checked':''}><label for="rc${i}" class="rc-k">Cena</label><div class="rc-n"><button type="button" data-open="${rid}">${esc(r.n)}</button><small>${r.t} min · se cocinan 4 porciones</small></div></div>
+    </article>`}).join('');
+  const nut=Object.entries(tags).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([n,c])=>`<span><b>${esc(n)}</b> en ${c} ${c===1?'cena':'cenas'}</span>`).join('');
+  const custom=!!(M.orders[k]);
+  $('#rc-plan').innerHTML=`<div class="card rc-sum"><div class="row"><h3>${done} de 14 comidas</h3><span class="tiny">${done===14?'Semana completa':'hechas'}</span></div><div class="progress"><i style="width:${done/14*100}%"></i></div><div class="rc-nut">${nut}</div></div>
+    ${days}
+    <p class="tiny" style="margin:0">Cada receta rinde 4 porciones: se cena el día que figura y sobra para el almuerzo del día siguiente. Las recetas rotan en ciclos de 4 semanas para no repetirse.</p>
+    ${custom?'<button type="button" class="rc-reset" id="rc-reset">Volver al orden sugerido</button>':''}`;
+}
+function renderRcShop(k){
+  const L=shopList(k,RC.scope),M=S.meal;let n=0,d=0;
+  const secs=Object.keys(RC_SEC).map(s=>{if(!L[s].length)return'';
+    return `<div class="card rc-sec"><h3>${RC_SEC[s]}</h3>${L[s].map(e=>{const id=buyId(e),on=!!M.buy[k+'~'+id];n++;if(on)d++;
+      return `<label class="chk${on?' done':''}"><input type="checkbox" data-buy="${id}" ${on?'checked':''}><span>${esc(e.n)}</span><em>${e.s==='d'?'revisar':fq(e.q,e.u)}</em></label>`}).join('')}</div>`}).join('');
+  $('#rc-shop').innerHTML=`<div class="seg" id="rc-scope">${[['w','Toda la semana'],['a','Lun a Jue'],['b','Vie a Dom']].map(([v,t])=>`<button type="button" data-sc="${v}" aria-pressed="${RC.scope===v}">${t}</button>`).join('')}</div>
+    <div class="card rc-sum"><div class="row"><h3>${d} de ${n} ya resueltos</h3><span class="tiny">tildá lo que tengan o compren</span></div><div class="progress"><i style="width:${n?d/n*100:0}%"></i></div>
+    <div class="rc-acts"><button type="button" class="btn-ghost" id="rc-share">Compartir lista</button><button type="button" class="btn-ghost" id="rc-tolist">Pasar a Listas</button></div></div>
+    ${secs}
+    <p class="tiny" style="margin:0">Las cantidades suman todas las recetas del período, con 4 porciones cada una. Los básicos de la despensa (aceite, sal, especias, pan rallado) quedan como "revisar" para no comprar de más.</p>`;
+}
+function renderRcBank(){
+  $$('#rc-filters button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===RC.f));
+  const q=RC.q.trim().toLowerCase();
+  const list=REC.filter(r=>(RC.f==='all'||(RC.f==='fav'?(S.meal.fav[r.id]&&Object.keys(S.meal.fav[r.id]).length):r.k===RC.f))&&(!q||(r.n+' '+r.ing.map(i=>i[0]).join(' ')).toLowerCase().includes(q)));
+  $('#rc-list').innerHTML=list.length?list.map(r=>{const f=S.meal.fav[r.id]||{};
+    return `<article class="card rc-card"><button type="button" class="rc-open" data-open="${r.id}"><b>${esc(r.n)}</b><span>${RC_K[r.k]} · ${r.t} min · 4 porciones</span><span class="rc-tags">${r.nu.map(n=>`<i>${esc(n)}</i>`).join('')}</span></button><button type="button" class="rc-fav${f[ME]?' on':''}" data-fav="${r.id}" aria-pressed="${!!f[ME]}" aria-label="Marcar ${esc(r.n)} como favorita">${ICON_RCHEART}${f.a&&f.b?'<small>las dos</small>':''}</button></article>`}).join(''):'<div class="card"><p class="tiny" style="margin:0">No encontramos recetas con eso. Probá con otro ingrediente o limpiá el filtro.</p></div>';
+}
+function openRecipe(rid){
+  const r=RB[rid];if(!r)return;const f=S.meal.fav[rid]||{};
+  $('#rcp-body').innerHTML=`<div><span class="eyebrow">${RC_K[r.k]} · ${r.t} min · 4 porciones</span><h2 id="rcp-t">${esc(r.n)}</h2></div>
+    <div class="rc-tags">${r.nu.map(n=>`<i>${esc(n)}</i>`).join('')}</div>
+    <div><h3 class="rc-h">Ingredientes</h3><ul class="rc-ing">${r.ing.map(([n,q,u])=>`<li><span>${esc(n)}</span><em>${fq(q,u)}</em></li>`).join('')}</ul></div>
+    <div><h3 class="rc-h">Paso a paso</h3><ol class="rc-steps">${r.p.map(p=>`<li>${esc(p)}</li>`).join('')}</ol></div>
+    <p class="rc-tip"><b>Para tener en cuenta.</b> ${esc(r.tip)}</p>
+    <p class="tiny" style="margin:0">Rinde 4 porciones: la cena de hoy y el almuerzo de mañana para los dos.</p>
+    <div class="sheet-actions"><button type="button" class="btn-ghost" data-fav="${rid}" id="rcp-fav">${f[ME]?'Es favorita':'Favorita'}</button><button type="button" class="btn-main" data-place="${rid}">Ponerla en el plan</button></div>`;
+  openSheet('#sh-recipe');
+}
+function drawMove(){
+  const k=RC.wk,o=effOrder(k),m=RC.mv;let h='';
+  if(m.mode==='day'){const r=RB[o[m.i]];
+    h=`<div><span class="eyebrow">Cena del ${RC_D[m.i].toLowerCase()} ${rcDate(k,m.i)}</span><h2 id="mv-t">${esc(r.n)}</h2></div>
+    <h3 class="rc-h">Cambiar de día con otra cena</h3><div class="rc-opts">${o.map((id,j)=>j===m.i?'':`<button type="button" data-swap="${j}"><b>${RC_D[j]} ${rcDate(k,j)}</b><span>${esc(RB[id].n)}</span></button>`).join('')}</div>
+    <h3 class="rc-h">O reemplazarla por otra receta</h3><div class="rc-opts">${REC.filter(x=>!o.includes(x.id)).map(x=>`<button type="button" data-pick="${x.id}"><b>${esc(x.n)}</b><span>${RC_K[x.k]} · ${x.t} min</span></button>`).join('')}</div>`;
+  }else{const r=RB[m.rid];
+    h=`<div><span class="eyebrow">Semana del ${wkLabel(k)}</span><h2 id="mv-t">¿Qué día la cocinan?</h2><p class="tiny" style="margin:6px 0 0">${esc(r.n)}. La que estaba ese día pasa al lugar de esta, o sale del plan si no estaba.</p></div>
+    <div class="rc-opts">${o.map((id,j)=>`<button type="button" data-slot="${j}"${id===m.rid?' aria-current="true"':''}><b>${RC_D[j]} ${rcDate(k,j)}</b><span>${id===m.rid?'Ya está acá':esc(RB[id].n)}</span></button>`).join('')}</div>`;
+  }
+  $('#mv-body').innerHTML=h+'<div class="sheet-actions"><button type="button" class="btn-ghost" data-close>Cancelar</button></div>';
+}
+function saveOrder(o2,msg){put('meal','o~'+RC.wk,{o:o2,by:ME});closeSheets();toast(msg)}
+function shopText(){
+  const k=RC.wk,L=shopList(k,RC.scope);let t='Compras de la semana del '+wkLabel(k);
+  for(const s in RC_SEC){const it=L[s].filter(e=>!S.meal.buy[k+'~'+buyId(e)]);if(!it.length)continue;t+='\n\n'+RC_SEC[s]+'\n'+it.map(e=>'- '+e.n+(e.s==='d'?'':' ('+fq(e.q,e.u)+')')).join('\n')}
+  return t;
+}
+$('#v-recetas').addEventListener('click',e=>{
+  const g=s=>e.target.closest(s);let x;
+  if(x=g('#rc-tabs [data-t]')){RC.tab=x.dataset.t;renderRec();window.scrollTo({top:0});return}
+  if(x=g('[data-wkn]')){const n=+x.dataset.wkn;RC.wk=n===0?wkOf(new Date()):wkOf(dAdd(RC.wk,7*n));renderRec();return}
+  if(x=g('[data-open]')){openRecipe(x.dataset.open);return}
+  if(x=g('[data-mv]')){RC.mv={mode:'day',i:+x.dataset.mv};drawMove();openSheet('#sh-move');return}
+  if(x=g('[data-sc]')){RC.scope=x.dataset.sc;renderRec();return}
+  if(x=g('#rc-filters [data-f]')){RC.f=x.dataset.f;renderRcBank();return}
+  if(x=g('[data-fav]')){const r=x.dataset.fav;put('meal','f~'+r+'~'+ME,{on:(S.meal.fav[r]||{})[ME]?0:1});return}
+  if(g('#rc-reset')){put('meal','o~'+RC.wk,{},true);toast('Volvió el orden sugerido');return}
+  if(g('#rc-share')){shareShop();return}
+  if(g('#rc-tolist')){shopToList();return}
+});
+$('#v-recetas').addEventListener('change',e=>{
+  const c=e.target;
+  if(c.dataset.done){put('meal','d~'+c.dataset.done+'~'+c.dataset.wk+'~'+c.dataset.r,{on:c.checked?1:0,by:ME});return}
+  if(c.dataset.buy)put('meal','b~'+RC.wk+'~'+c.dataset.buy,{on:c.checked?1:0,by:ME});
+});
+$('#rc-q').addEventListener('input',e=>{RC.q=e.target.value;renderRcBank()});
+$('#sh-recipe').addEventListener('click',e=>{
+  const x=e.target.closest('[data-fav]');if(x){const r=x.dataset.fav;put('meal','f~'+r+'~'+ME,{on:(S.meal.fav[r]||{})[ME]?0:1});const f=S.meal.fav[r]||{};const b=$('#rcp-fav');if(b)b.textContent=f[ME]?'Es favorita':'Favorita';return}
+  const p=e.target.closest('[data-place]');if(p){closeSheets();RC.mv={mode:'place',rid:p.dataset.place};drawMove();openSheet('#sh-move')}
+});
+$('#sh-move').addEventListener('click',e=>{
+  const o=effOrder(RC.wk).slice(),m=RC.mv;let x;if(!m)return;
+  if(x=e.target.closest('[data-swap]')){const j=+x.dataset.swap;[o[m.i],o[j]]=[o[j],o[m.i]];saveOrder(o,'Días cambiados');return}
+  if(x=e.target.closest('[data-pick]')){o[m.i]=x.dataset.pick;saveOrder(o,'Receta cambiada');return}
+  if(x=e.target.closest('[data-slot]')){const j=+x.dataset.slot,k=o.indexOf(m.rid);if(k===j){closeSheets();return}if(k>=0)[o[k],o[j]]=[o[j],o[k]];else o[j]=m.rid;saveOrder(o,'Receta puesta en el plan')}
+});
+async function shareShop(){
+  const t=shopText();
+  try{if(navigator.share){await navigator.share({text:t});return}}catch(err){if(err&&err.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(t);toast('Lista copiada')}catch(err){toast('No se pudo copiar la lista')}
+}
+function shopToList(){
+  const k=RC.wk,L=shopList(k,RC.scope);let n=0;
+  const items=[];for(const s in RC_SEC)L[s].forEach(e=>{if(!S.meal.buy[k+'~'+buyId(e)])items.push(e.n+(e.s==='d'?' (revisar)':' · '+fq(e.q,e.u)))});
+  if(!items.length){toast('No queda nada por comprar');return}
+  const l=addList('Compras '+wkLabel(k),'bag','sage');let o=Date.now();
+  items.forEach(t=>put('litem',uid(),{l:l.id,t,done:0,by:ME,o:o+n++}));
+  toast('Lista creada en Listas');
+}
+
+function renderAll(){renderHome();renderMoments();renderCal();renderGuide();renderLists();renderMyLists();renderRec();if($('#v-ajustes').classList.contains('on'))renderSettings()}
 (function boot(){
   applyLook();
   const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
