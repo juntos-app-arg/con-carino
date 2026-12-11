@@ -1301,10 +1301,21 @@ function refEvents(){const p=preg();const at=(w,t)=>({id:'r'+w,title:t,date:iso(
   return [at(11,'Ventana habitual de la eco del primer trimestre (sem. 11 a 14)'),at(20,'Ventana habitual de la eco morfológica (sem. 20 a 24)'),at(24,'Ventana habitual de la prueba de glucosa (sem. 24 a 28)'),at(35,'Ventana habitual del estudio de estreptococo (sem. 35 a 37)'),{id:'fpp',title:'Fecha probable de parto',date:S.fpp,type:'especial',ref:true}]}
 const allEvents=()=>[...S.events,...refEvents()].sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||''));
 let calM=new Date(todayD().getFullYear(),todayD().getMonth(),1),selDay=null;
-const gcalUrl=e=>{const d=String(e.date).replace(/-/g,'');let dates;
-  if(e.time){const [h,m]=e.time.split(':').map(Number);const st=d+'T'+String(h).padStart(2,'0')+String(m).padStart(2,'0')+'00';const en=new Date(+parse(e.date)+(h*60+m+60)*60000);dates=st+'/'+iso(en).replace(/-/g,'')+'T'+String(en.getHours()).padStart(2,'0')+String(en.getMinutes()).padStart(2,'0')+'00'}
-  else{const nx=iso(new Date(+parse(e.date)+DAY)).replace(/-/g,'');dates=d+'/'+nx}
-  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(e.title)+'&dates='+dates+'&details='+encodeURIComponent('Agregado desde Con cariño')+'&ctz=America%2FArgentina%2FCordoba'};
+let calShown=[];
+function dlICS(evs,name){
+  const pad=n=>String(n).padStart(2,'0'),x=t=>String(t).replace(/\\/g,'\\\\').replace(/[,;]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+  const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Con carino//ES','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
+  const alarm=(t,trg)=>['BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+x(t),'TRIGGER:'+trg,'END:VALARM'];
+  evs.forEach((e,i)=>{const d=e.date.replace(/-/g,'');
+    L.push('BEGIN:VEVENT','UID:'+(e.id||'ref'+i)+'-'+d+'@concarino','DTSTAMP:'+stamp,'SUMMARY:'+x(e.title),'DESCRIPTION:'+x('Agregado desde Con cariño'));
+    if(e.time){const [h,m]=e.time.split(':').map(Number),en=new Date(+parse(e.date)+(h*60+m+60)*60000);
+      L.push('DTSTART:'+d+'T'+pad(h)+pad(m)+'00','DTEND:'+iso(en).replace(/-/g,'')+'T'+pad(en.getHours())+pad(en.getMinutes())+'00',...alarm(e.title,'-PT'+(180+h*60+m)+'M'),...alarm(e.title,'-PT1H'))}
+    else{L.push('DTSTART;VALUE=DATE:'+d,'DTEND;VALUE=DATE:'+iso(new Date(+parse(e.date)+DAY)).replace(/-/g,''),...alarm(e.title,'-PT3H'),...alarm(e.title,'PT8H'))}
+    L.push('END:VEVENT')});
+  L.push('END:VCALENDAR');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([L.join('\r\n')],{type:'text/calendar;charset=utf-8'}));a.download=name+'.ics';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);
+}
 function renderCal(){
   $('#cal-title').textContent=calM.toLocaleDateString('es-AR',{month:'long',year:'numeric'});
   const ev=allEvents();const first=(calM.getDay()+6)%7;const n=new Date(calM.getFullYear(),calM.getMonth()+1,0).getDate();
@@ -1317,11 +1328,11 @@ function renderCal(){
   const list=selDay?ev.filter(e=>e.date===selDay):ev.filter(e=>e.date>=t).slice(0,6);
   $('#ev-list-title').textContent=selDay?fmt(parse(selDay),{weekday:'long',day:'numeric',month:'long'}):'Próximas fechas';
   $('#ev-all').hidden=!selDay;
-  $('#ev-list').innerHTML=list.length?list.map(e=>`<div class="ev${e.ref?' ref':''}"><span class="bar t-${e.ref&&e.type!=='especial'?'ref':e.type}"></span><div><b>${esc(e.title)}</b><span>${fmt(parse(e.date),{weekday:'short',day:'numeric',month:'short'})}${e.time?' · '+e.time:''} · semana ${weekAt(e.date)}</span></div><a class="gcal" href="${gcalUrl(e)}" target="_blank" rel="noopener" aria-label="Agregar ${esc(e.title)} a Google Calendar">Google Calendar</a>${e.ref?'':`<button class="del" data-del="${esc(e.id)}">Quitar</button>`}</div>`).join(''):'<p class="tiny">Nada cargado para este día.</p>';
+  $('#ev-list').innerHTML=list.length?(calShown=list).map((e,k)=>`<div class="ev${e.ref?' ref':''}"><span class="bar t-${e.ref&&e.type!=='especial'?'ref':e.type}"></span><div><b>${esc(e.title)}</b><span>${fmt(parse(e.date),{weekday:'short',day:'numeric',month:'short'})}${e.time?' · '+e.time:''} · semana ${weekAt(e.date)}</span></div><button type="button" class="gcal" data-ics="${k}" aria-label="Agregar ${esc(e.title)} a tu calendario con avisos">Al calendario</button>${e.ref?'':`<button class="del" data-del="${esc(e.id)}">Quitar</button>`}</div>`).join('')+(list.length>1?'<button type="button" class="btn-ghost" data-icsall style="width:100%;flex:none">Agregar todas al calendario, con avisos</button>':''):'<p class="tiny">Nada cargado para este día.</p>';
 }
 $('#cal-grid').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;selDay=selDay===b.dataset.d?null:b.dataset.d;renderCal()};
 $('#ev-all').onclick=()=>{selDay=null;renderCal()};
-$('#ev-list').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;const it=SP.items[ikey('event',b.dataset.del)];put('event',b.dataset.del,it?it.data:{},true)};
+$('#ev-list').onclick=e=>{const ic=e.target.closest('[data-ics]');if(ic){const ev=calShown[+ic.dataset.ics];if(ev){dlICS([ev],'fecha');toast('Listo: abrilo para sumarla con sus avisos')}return}const ia=e.target.closest('[data-icsall]');if(ia){dlICS(calShown,'fechas-con-carino');toast('Listo: abrilo para sumar todas con sus avisos');return}const b=e.target.closest('[data-del]');if(!b)return;const it=SP.items[ikey('event',b.dataset.del)];put('event',b.dataset.del,it?it.data:{},true)};
 $('#cal-prev').onclick=()=>{calM=new Date(calM.getFullYear(),calM.getMonth()-1,1);renderCal()};
 $('#cal-next').onclick=()=>{calM=new Date(calM.getFullYear(),calM.getMonth()+1,1);renderCal()};
 $('#open-event').onclick=()=>{$('#event-form').reset();$('#e-date').value=selDay||iso(todayD());openSheet('#sh-event')};
