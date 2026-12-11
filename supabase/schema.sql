@@ -56,7 +56,7 @@ grant execute on function public.cc_create_space(text,jsonb),public.cc_get_space
 
 -- Fotos de los momentos
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
-values('momentos','momentos',true,8388608,array['image/jpeg','image/png','image/webp'])
+values('momentos','momentos',true,26214400,array['image/jpeg','image/png','image/webp','video/mp4','video/webm'])
 on conflict(id) do nothing;
 drop policy if exists "cc momentos subir" on storage.objects;
 create or replace function public.cc_folder_ok(f text) returns boolean
